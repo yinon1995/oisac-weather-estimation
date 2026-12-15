@@ -1,0 +1,48 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=14pt]{geometry}
+\usepackage{fontspec,amsmath,unicode-math}
+\setmainfont{texgyretermes-regular.otf}[
+ BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,
+ BoldItalicFont=texgyretermes-bolditalic.otf]
+\setmathfont{texgyretermes-math.otf}
+\usepackage{graphicx,booktabs,xcolor,fancyhdr,lastpage}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{142F46}
+\definecolor{accent}{HTML}{126864}
+\newcommand{\doctype}{01 — Project Definition}
+\newcommand{\byline}{Faculty of Engineering}
+\newcommand{\smalltype}{\fontsize{8}{10}\selectfont}
+\hypersetup{pdftitle={Integrated Communication and Sensing for Weather Estimation via Wireless Communication Networks},pdfsubject={\doctype},pdfauthor={\byline}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\smalltype OISAC \enspace / \enspace Weather Estimation}
+\fancyhead[R]{\smalltype\doctype}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyfoot[L]{\smalltype\byline}
+\fancyfoot[R]{\smalltype\thepage\enspace / \enspace\pageref{LastPage}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\jot}{5pt}
+\bibliographystyle{ieeetr}
+
+\begin{document}
+\vspace*{32mm}
+{\color{accent}\fontsize{14}{17}\selectfont\doctype\par}
+\vspace{5mm}
+{\color{ink}\fontsize{23}{27}\selectfont\bfseries
+Integrated Communication and Sensing\\
+for Weather Estimation via Wireless\\
+Communication Networks\par}
+\vspace{4mm}
+{\large\itshape
+Impact of Received Signal Power Quantization and Temporal Memory\\
+on Rainfall Estimation Using Commercial Microwave Links\par}
+\vspace{14mm}
+{\color{accent}\rule{14mm}{1.2pt}\par}
+\vspace{4mm}
+{\large\bfseries\byline\par}
+Tel Aviv University
+\vfill
+Integrated Communication and Sensing
+
+\end{document}

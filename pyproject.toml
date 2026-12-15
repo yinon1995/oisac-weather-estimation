@@ -1,0 +1,18 @@
+[project]
+name = "oisac-weather-estimation"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "setuptools<82",  # PyNNcml uses pkg_resources for bundled resources.
+    "pynncml==0.3.7",
+    "torch>=2.8,<3",
+    "torchvision",
+    "numpy", "scipy", "pandas", "matplotlib",
+    "xarray", "netcdf4", "h5py",
+]
+
+[dependency-groups]
+dev = ["pytest", "ipykernel"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]

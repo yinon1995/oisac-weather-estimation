@@ -1,0 +1,13 @@
+# Only explicitly reviewed bootstrap sources are public.
+*
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/tests/
+!/tests/test_environment.py
+!/docs/
+!/docs/project-definition/
+!/docs/project-definition/project-definition.tex
+!/docs/mathematical-model/
+!/docs/mathematical-model/mathematical-model.tex
