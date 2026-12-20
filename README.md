@@ -10,15 +10,17 @@ Can past microwave signal levels help estimate rainfall when a receiver reports 
 
 Carry retains state between ten-minute inputs. Reset was trained to clear state at each input. Range is an intercept and a slope fitted to the sum of the transmit and receive power ranges. All three used Swedish training observations. Lower root mean square error (RMSE, mm/h) is better.
 
-| Population | Paired observations | Carry GRU | Reset GRU | Range |
-|---|---:|---:|---:|---:|
-| Sweden, familiar paths | 10,648 | 0.618 | **0.484** | 0.714 |
-| Sweden, unseen paths | 288,832 | 2.256 | 2.509 | **0.789** |
-| Sweden, disjoint gauges¹ | 57,997 | 1.920 | 2.040 | **0.844** |
-| Switzerland | 24,990 | 7.200 | 6.558 | **0.827** |
-| Italy | 126,377 | 4.694 | 6.394 | **0.798** |
+| Population | Paired observations | Always zero | Carry GRU | Reset GRU | Range | Range skill vs zero (95%) |
+|---|---:|---:|---:|---:|---:|---:|
+| Sweden, familiar paths | 10,648 | 0.994 | 0.618 | **0.484** | 0.714 | +0.48 [0.17, 0.59] |
+| Sweden, unseen paths | 288,832 | 0.954 | 2.256 | 2.509 | **0.789** | +0.32 [−0.50, 0.42] |
+| Sweden, disjoint gauges¹ | 57,997 | 1.068 | 1.920 | 2.040 | **0.844** | +0.38 [−0.53, 0.47] |
+| Switzerland | 24,990 | 1.054 | 7.200 | 6.558 | **0.827** | +0.38 [0.21, 0.48] |
+| Italy | 126,377 | 0.839 | 4.694 | 6.394 | **0.798** | +0.10 [−0.71, 0.32] |
 
-¹ A subset of the 109 unseen Swedish paths. Each comparison uses identical targets within a row. Italy uses half-hour rates, other cohorts ten-minute rates. The Swiss channels share one path. Different equipment, rainfall, sampling and references limit geographic inference. Range underestimated stronger rain. The comparison with a two-coefficient predictor challenges the deployment value of the 38,545-parameter Carry model under these conditions.
+¹ A subset of the 109 unseen Swedish paths. Each comparison uses identical targets within a row. Italy uses half-hour rates, other cohorts ten-minute rates. The Swiss channels share one path. Skill is 1 − MSE/MSE of always-zero, with weather-block intervals ([evidence](research/evidence/baselines.csv)).
+
+Both neural models are worse than always predicting zero in every unfamiliar population, Reset as much as Carry, so that failure is not specific to recurrence. Range transfers better, but 92–98% of its advantage over the networks comes from dry windows. As an estimator it is modest: its skill over zero is resolved only on familiar Swedish links and in Switzerland, a quarter-hour gauge shift makes it negative in Italy, and it recovers only 22–31% of the strongest wet rates on unfamiliar links. On familiar links Range minus Carry is unresolved (+0.096 [−0.124, 0.316] mm/h). The evidence therefore challenges the deployment value of the 38,545-parameter Carry model here without establishing Range as an effective rainfall estimator.
 
 The [primary experiment](docs/results/protocol.md) was frozen at [8319143](https://github.com/yinon1995/oisac-weather-estimation/commit/8319143d17b1aee21e813a938be308ffbacb1e6a). The later history, information, regression and transfer investigations are exploratory. Range was included before external scoring and highlighted after comparing the candidates. See the [paired intervals](research/evidence/transfer_paired.csv) and [all scores](research/evidence/transfer_scores.csv).
 
@@ -81,6 +83,7 @@ python research/history_test.py
 python research/information.py
 python research/transfer.py
 python research/compare.py
+python research/baselines.py
 python research/check.py
 python research/summarize.py
 python research/tables.py
@@ -105,4 +108,4 @@ The analyses select, align, aggregate and compare these measurements. Derived ta
 
 ## AI assistance and verification
 
-OpenAI ChatGPT/Codex assisted with literature review, implementation, data preparation, verification, statistical analysis, figures and writing. Anthropic Claude assisted with exploratory diagnostics and the earlier analysis of temporal memory. Automated checks include independent power and gauge alignment, GRU equations, matched windows, score recomputation and block resampling. The author's personal verification and academic sign-off remain pending.
+OpenAI ChatGPT/Codex assisted with literature review, implementation, data preparation, verification, statistical analysis, figures and writing. Anthropic Claude assisted with exploratory diagnostics, the earlier analysis of temporal memory and the final review against trivial baselines. Automated checks include independent power and gauge alignment, GRU equations, matched windows, score recomputation and block resampling. The author's personal verification and academic sign-off remain pending.

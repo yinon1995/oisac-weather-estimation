@@ -54,18 +54,33 @@ def render():
         "IT": "Italy",
     }
     paths = read("transfer_paths")
+    base = read("baselines").set_index(["case", "model"])
     rows = []
     for key, title in labels.items():
         a = scores.loc[key, "all", :]
         assert a.n.nunique() == a.wet.nunique() == a["mean"].nunique() == 1
+        s = base.loc[key, "range"]
+        np.testing.assert_allclose(s.rmse, a.at["spread", "rmse"], atol=1e-6)
         rows.append(
             [
                 title,
                 f"{a.n.iloc[0]:,}",
-                *[fmt(a.at[k, "rmse"]) for k in ["C", "R", "spread"]],
-                "$" + band(paired.loc[key, "spread-C", "linear"]) + "$",
+                *[fmt(a.at[k, "rmse"]) for k in ["zero", "C", "R", "spread"]],
+                f"${s.skill:+.2f}\\;[{s.skill_low:.2f},{s.skill_high:.2f}]$",
             ]
         )
+        for k, name in [("C", "C"), ("R", "R"), ("range", "Range")]:
+            b = base.loc[key, k]
+            put(key + "skill" + name, b.skill, 2)
+            if k != "range":
+                dry, wet = b.dry_cost - s.dry_cost, s.wet_gain - b.wet_gain
+                put(key + "dryshare" + name, 100 * dry / (dry + wet), 0)
+        for k in "CR":
+            put(key + "wetskill" + k, base.loc[key, k].wet_skill, 2)
+            define(key + "RangeMinus" + k, band(paired.loc[key, "spread-" + k, "linear"]))
+        for m in ["wet_gain", "dry_cost", "wet_skill", "wet_corr", "wet_volume", "dry_volume", "false_rain", "peak_ratio"]:
+            put(key + "Range" + m.replace("_", ""), s[m], 2)
+        put(key + "Rangeconsumed", 100 * s.dry_cost / s.wet_gain, 0)
         define(key + "gap", band(paired.loc[key, "C-R", "memory"]))
         for k in ["C", "R", "spread", "adjusted", "pooled", "zero", "mean"]:
             put(key + k, a.at[k, "rmse"])
@@ -76,6 +91,28 @@ def render():
             for k in "CR":
                 put(key + "wins" + k, (u.spread < u[k]).sum(), 0)
     table("main", rows)
+    shares = [
+        100 * (base.loc[c, k].dry_cost - base.loc[c, "range"].dry_cost)
+        / (base.loc[c, k].dry_cost - base.loc[c, "range"].dry_cost
+           + base.loc[c, "range"].wet_gain - base.loc[c, k].wet_gain)
+        for c in ["unseen", "new", "CH20", "IT"]
+        for k in "CR"
+    ]
+    put("dryshareMin", min(shares), 0)
+    put("dryshareMax", max(shares), 0)
+    peaks = [base.loc[c, "range"].peak_ratio for c in ["unseen", "new", "CH20", "IT"]]
+    put("peakMin", 100 * min(peaks), 0)
+    put("peakMax", 100 * max(peaks), 0)
+    bias = read("transfer_units").query("unit=='link' & case=='unseen'").pivot(index="id", columns="model", values="bias")
+    shift = paths.query("dataset=='SE'").assign(id=lambda t: t.link.astype(str)).set_index("id").radio_shift
+    bias.index = bias.index.astype(str)
+    joined = bias.join(shift, how="inner")
+    assert len(joined) == 109
+    put("shiftRhoC", joined.radio_shift.corr(joined.C, method="spearman"), 2)
+    put("shiftRhoR", joined.radio_shift.corr(joined.R, method="spearman"), 2)
+    c = base.loc["IT_clock", "range"]
+    put("ITclockRangeskill", c.skill, 2)
+    define("ITRangeband", f"{base.loc['IT', 'range'].skill_low:.2f}, {base.loc['IT', 'range'].skill_high:.2f}")
     u = units.loc["unseen"]
     put("wins", (u.C < u.R).sum(), 0)
     for tag in ["shared", "new"]:

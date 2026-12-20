@@ -17,19 +17,22 @@
 Rain weakens a microwave signal. Quantization rounds signal power to discrete levels. A small change in rain can then leave the reported power unchanged. We tested whether retaining earlier measurements helps estimate the current rain rate when the receiver reports coarser levels.
 
 \topic{Useful history, limited evidence for recurrence}
-\textbf{Information.} After adding a 1.2 dB step, a simple cue from the previous two hours improved prediction of dry, light or stronger rain by \vnum{bits} bits per window. Most predictive value came from the current measurement window.
+\textbf{Information.} After adding a 1.2 dB step, a simple cue from the previous two hours improved held-out prediction of dry, light or stronger rain by \vnum{bits} bits per window, about one twentieth of the remaining cost. At native resolution it added nothing measurable. This is evidence of additional predictive information, not a recovery of the erased power values.
 
-\textbf{Algorithm.} A gated recurrent unit (GRU) passes a learned summary of earlier windows to the next estimate. On four familiar Swedish links, a version trained to clear that summary every ten minutes (Reset) beat the version retaining it (Carry). At 1.2 dB, fixed Carry error in mm/h rose. Refitting recovered part of the observed loss. At neither step (0.6 or 1.2 dB) could we establish a loss relative to mean rain or a reliable benefit from memory in limiting that loss.
+\textbf{Algorithm.} A gated recurrent unit (GRU) passes a learned summary of earlier windows forward. On four familiar Swedish links, a version trained to clear it every ten minutes (Reset) beat the version retaining it (Carry). At 1.2 dB, fixed Carry error in \rate{} rose and refitting recovered part of it. At neither step (0.6 or 1.2 dB) could we establish a normalized loss or a reliable benefit from memory in limiting it.
 
-\textbf{Engineering.} On unfamiliar links, a two-coefficient regression using the current power range had lower overall error than either neural model. It required no local calibration. The recurrent model uses absolute power levels that can change dramatically across equipment. The range cancels constant power offsets. All three models used only Swedish training labels for the comparisons below.
+\textbf{Engineering.} In every unfamiliar population, both neural models had larger error than always predicting zero. A two-coefficient regression on the current power range, fitted once in Sweden, did not. Of its advantage over the networks, \vnum{dryshareMin}--\vnum{dryshareMax}\% came from dry windows, where the networks reported rain. Range itself is modest: its skill interval excludes zero in only two populations, and on unfamiliar links it recovered \vnum{peakMin}--\vnum{peakMax}\% of the strongest 1\% of wet rates.
 
-\tabstart{lrrrrr}
-Population & Pairs & Carry & Reset & Range & Range minus Carry, 95\%\\\midrule
+\tabstart{lrrrrrr}
+Population & Pairs & Zero & Carry & Reset & Range & Range skill, 95\%\\\midrule
 \rows{main}\tabend
-\note{Rain-rate root mean square error (RMSE) in \rate{}. Lower is better. Each row uses the same observations for all models. The disjoint-gauge row is a subset of unseen Sweden. Italy uses half-hour rates, all others ten-minute rates. Intervals resample weather blocks on the observed paths.}
+\note{RMSE in \rate{} on identical observations; lower is better. Zero always predicts no rain. Skill is $1-\mathrm{MSE}/\mathrm{MSE}_{\rm zero}$ (Appendix A). Disjoint gauges is a subset of unseen Sweden. Italy uses half-hour rates. Intervals resample weather blocks. All models used only Swedish training labels.}
 
-\topic{A decision for a new network}
-The \vnum{CEntries}-parameter recurrent model has no demonstrated, transferable advantage here that pays for its complexity. Start with a range baseline and measure dry bias and peak errors separately. On familiar links, especially in stronger rain, the neural models can earn their cost. Whether the recurrent state itself earns that cost remains open.
+\topic{Four claims that need different evidence}
+\textbf{A. The networks transfer poorly.} Demonstrated, mainly through false rain. Reset fails as badly as Carry, so the failure is not specific to recurrence.\par
+\textbf{B. Range transfers better.} Demonstrated in every unfamiliar population, largely by avoiding false rain.\par
+\textbf{C. Range is an effective estimator.} Weakly supported: modest skill and severe peak underestimation.\par
+\textbf{D. Recurrence justifies \vnum{CEntries} parameters.} Not supported. On familiar links Reset beat Carry, and Range minus Carry was unresolved ($\vnum{seenRangeMinusC}$ \rate{}).
 
 \start{02 \quad EXPERIMENTAL DESIGN}{From power readings to paired rain estimates}
 A path through rain accumulates attenuation. If rain were uniform at rate $Y$, the additional loss would be approximately $k\ell Y^\alpha$ dB, with length $\ell$ in km and coefficients depending on frequency and polarization [8]. At light rates, a change in loss may stay inside one power bin. A preceding fade may help distinguish rain onset from drying. Antenna wetting, transmitter changes and baseline drift complicate that interpretation.
@@ -143,13 +146,13 @@ The \vnum{sharedpaths} unseen paths sharing at least one training gauge gave a g
 
 Only one unseen direction is horizontally polarized. Seven share an endpoint within 50 m of a familiar endpoint. Excluding them gives \vnum{no_endpoint} \rate{}. Shared storms and shared hardware limit independent spatial comparisons.
 
-On unseen paths, matched $M$ was $\vnum{unseen60}$ and $\vnum{unseen120}$. Both neural models improved on their poor native scores. These contrasts cannot establish compensation for quantization damage.
+Both networks remained worse than always-zero on these paths (skill $\vnum{unseenskillC}$ and $\vnum{unseenskillR}$), so the ordering ranks two failures and is not evidence that memory helps. On unseen paths, matched $M$ was $\vnum{unseen60}$ and $\vnum{unseen120}$. Both neural models improved on their poor native scores. These contrasts cannot establish compensation for quantization damage.
 
 \start{08 \quad EXTERNAL VALIDATION}{Performance outside the training network}
 
 No target rain labels entered the transferred weights, scales or regression coefficients. Coverage rules were applied before scoring. For each June--August cohort, all methods use the same eligible times and gauges. Cross-country comparisons test a change of system, including instruments and weather.
 
-\plate{networks}{5}{The range fit retains lower aggregate error than either neural model on all three unfamiliar populations. Its error on familiar paths is higher. Read within each row group. Italy averages over a longer period. Paired intervals are on page 1.}
+\plate{networks}{5}{Left, RMSE on identical observations, including the always-zero predictor. Right, Range skill over always-zero, split into the wet-weather gain and the dry-weather cost, both as fractions of the zero predictor's mean squared error. Dots give net skill with 95\% block intervals. Grey text gives the neural skills. Italy averages over half hours.}
 
 \topic{Switzerland, CoMMon, 2011 [5]}
 One 1.85 km path supplies two polarizations near 37.4 GHz. Require complete four-second records, then retain one reading per 20 seconds. Sum ten one-minute depths at the interior gauge RG03 and multiply by six. There are \vnum{CH20wet} wet pairs in \vnum{CH20blocks} blocks. Carry minus Reset was $\vnum{CH20gap}$ \rate{}.
@@ -197,7 +200,7 @@ Centred uses prior unlabeled local medians with Swedish slopes. The last columns
 \topic{A model can fit a network better than it fits rain}
 Generalization means preserving performance on new observations. On familiar paths, training RMSE favoured Carry over Reset (\vnum{CTraining} versus \vnum{RTraining}). Validation reversed the order (\vnum{CValidation} versus \vnum{RValidation}), and test widened the gap. Just \vnum{halfCount} observations account for half the net excess squared error. One storm contributed \vnum{stormShare}\% and overlaps those observations. Sparse extremes and overfitting are plausible explanations.
 
-Distribution shift occurs when deployment inputs or their relationship to rainfall change. In Switzerland median transmit power was $-8$ dBm, compared with 4--12 dBm across familiar test paths. Both networks predicted substantial rain in dry windows. Italian path lengths reached 25.2 km against 2.87 km in training. Even adding metadata to pooled regression led to severe extrapolation error (\vnum{ITadjusted} \rate{}). Learning shortcuts from link-specific power levels could explain part of this pattern. These comparisons cannot identify the learned mechanism.
+Distribution shift occurs when deployment inputs or their relationship to rainfall change. In Switzerland median transmit power was $-8$ dBm, compared with 4--12 dBm across familiar test paths. Both networks predicted rain in every dry window. Yet on the unseen Swedish paths, the standardized shift of median inputs barely ranked the networks' bias (Spearman \vnum{shiftRhoC} for Carry, \vnum{shiftRhoR} for Reset). Input scaling is therefore a plausible, not a demonstrated, mechanism. Italian path lengths reached 25.2 km against 2.87 km in training. Even adding metadata to pooled regression led to severe extrapolation error (\vnum{ITadjusted} \rate{}). Learning shortcuts from link-specific power levels could explain part of this pattern. These comparisons cannot identify the learned mechanism.
 
 \topic{What prior results establish}
 Habi and Messer [2, Tables IV--V] reported Swedish RMSE of 0.432 \rate{} for their one-step model against 0.74 and 0.70 for physical alternatives. They used 2017 observations, 15-minute extrema, gauges within 2 km and an 80/20 split. Training in Sweden and testing in Israel gave 0.77 against 0.31 with local training. Joint training gave 0.31 in Israel and 0.431 in Sweden. Those results support the estimator and the value of diverse training data.
@@ -207,7 +210,7 @@ Several components change together in those comparisons. The paper mentions a si
 Other evidence favours sequence models in some settings. Pudashine et al. [7] reported RMSE of 1.11 for a dense network versus 0.71 for a GRU. Jacoby et al. [9] reported normalized error of 0.96 for a GRU and 0.78 for a phased hybrid using ten one-minute attenuation inputs. Different gauges, preprocessing, splits and outputs preclude direct ranking against this experiment.
 
 \topic{Decision}
-History improved class prediction under coarse measurement. The tested GRU did not reliably convert that information into better rate estimates. External validity remains limited to these networks, instruments and seasons. A deployment targeting storm peaks may warrant a different trade-off. Additional model complexity should earn its place through measurable, transferable improvements over well-matched simpler alternatives.
+Does history mitigate the information lost to received-power quantization? History carried measurably more information about the rain class after 1.2 dB coarsening than at native resolution. The tested GRU did not convert that information into a resolved rate benefit, and no evidence shows recovery of the erased power values. Useful information does not guarantee its exploitation. Likewise, accuracy on familiar links did not establish that the networks' complexity is necessary or transferable. Range's external lead mainly reflects avoided false rain, not accurate rainfall retrieval. External validity remains limited to these networks, instruments and seasons. A deployment targeting storm peaks may warrant a different trade-off. Additional model complexity should earn its place through measurable, transferable improvements over well-matched simpler alternatives, including always-zero.
 
 \start{A \quad TECHNICAL APPENDIX}{How to interpret the scores}
 
@@ -220,7 +223,13 @@ Population & Fit & MAE & Bias & NRMSE & NBIAS & Dry & Wet & Light & Strong\\\mid
 \note{The last four columns give conditional RMSE. Physical errors are in \rate{}. Dry means zero gauge depth. Light and stronger partition wet observations at 2.4 \rate{}.}
 
 \topic{The cost of averaging over dry windows}
-In Italy range regression narrowly improves on the zero predictor (\vnum{ITzero} \rate{}). Moving the gauge convention by one quarter hour erases this lead. Range regression underestimates stronger rain on the unseen Swedish paths even though it wins overall. This matters when missing a peak costs more than a dry false alarm.
+Always-zero has error $\mathrm{MSE}_0=\overline{Y^2}$ and no dry error. For any estimator, the skill $S=1-\mathrm{MSE}/\mathrm{MSE}_0$ therefore splits into a wet gain minus a dry cost,
+\[
+ S=\frac{\sum_{\rm wet}\left[Y^2-(\widehat Y-Y)^2\right]-\sum_{\rm dry}\widehat Y^2}{\sum Y^2}.
+\]
+$S$ rewards avoiding false rain as much as measuring rain. It depends on the wet fraction, becomes unstable when few blocks are wet, and is not a detection or accumulation score. Neural skill averages the three starts' MSE.
+
+In Italy, Range's wet gain of \vnum{ITRangewetgain}\,$\mathrm{MSE}_0$ was largely consumed by a dry cost of \vnum{ITRangedrycost}\,$\mathrm{MSE}_0$, leaving $S=\vnum{ITskillRange}$ (95\% interval $\vnum{ITRangeband}$). A quarter-hour gauge shift gives $\vnum{ITclockRangeskill}$. Its positive dry-window outputs summed to \vnum{ITRangedryvolume} times the observed rain total. On wet observations alone its correlation with the gauges was \vnum{ITRangewetcorr}. Range therefore carries a rain signal but needs a wet--dry decision before accumulations mean anything. The networks were worse than zero even on wet observations in Switzerland ($\vnum{CH20wetskillC}$, $\vnum{CH20wetskillR}$) and Italy ($\vnum{ITwetskillC}$, $\vnum{ITwetskillR}$). Range underestimates stronger rain on every population. This matters when missing a peak costs more than a dry false alarm.
 
 \topic{Uncertainty and scope}
 Sample whole weather blocks with replacement 10,000 times, moving every path and fit together. Recompute scores and denominators. Use the 95th percentile of the maximum absolute departure from the estimate within each family. Require at least ten wet blocks (ten blocks for dry-only scores), defined draws and nonzero variation. The two primary steps share a four-contrast Carry onset family and a separate matched memory family. The stress step stands alone. Failure to clear zero leaves an effect unresolved.

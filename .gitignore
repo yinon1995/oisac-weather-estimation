@@ -39,6 +39,7 @@
 
 # Consolidated paper, analyses and aggregate evidence.
 !/research/
+!/research/baselines.py
 !/research/check.py
 !/research/compare.py
 !/research/figures.py
@@ -62,6 +63,7 @@
 !/research/plates/spatial.pdf
 !/research/evidence/
 !/research/evidence/a_history.csv
+!/research/evidence/baselines.csv
 !/research/evidence/a_matching.csv
 !/research/evidence/c_bands.csv
 !/research/evidence/c_diagnostics.csv

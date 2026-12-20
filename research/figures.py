@@ -176,20 +176,47 @@ def networks():
         .query("subset=='all'")
         .pivot(index="case", columns="model", values="rmse")
     )
-    fig, ax = plt.subplots(figsize=(7.6, 3.12), layout="constrained")
+    base = load("baselines").set_index(["case", "model"])
     cases = ["seen", "unseen", "CH20", "IT"]
-    y = np.arange(4) * 1.1
+    names = ["Sweden · familiar", "Sweden · unseen", "Switzerland", "Italy"]
+    fig, a, b = panels(
+        "Error on identical observations", "Range skill over always-zero", ratio=1.25, h=3.3
+    )
+    y = np.arange(4) * 1.25
     for i, (name, color, label) in enumerate(
-        [("C", C, "Carry GRU"), ("R", R, "Reset GRU"), ("spread", BLUE, "Range regression")]
+        [
+            ("zero", GRAY, "Always zero"),
+            ("C", C, "Carry GRU"),
+            ("R", R, "Reset GRU"),
+            ("spread", BLUE, "Range regression"),
+        ]
     ):
-        bars = ax.barh(
-            y + 0.255 * (i - 1), scores.loc[cases, name], color=color, height=0.22, label=label
+        bars = a.barh(
+            y + 0.24 * (i - 1.5), scores.loc[cases, name], color=color, height=0.2, label=label
         )
-        ax.bar_label(bars, fmt="%.3f", fontsize=8.5, padding=3)
-    ax.set_yticks(y, ["Sweden · familiar", "Sweden · unseen", "Switzerland", "Italy"])
-    ax.set(xlim=(0, 8.3), ylim=(3.8, -0.5), xlabel="Rain-rate RMSE (mm/h)    ·    lower is better")
-    ax.grid(axis="x")
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncol=3, borderaxespad=0)
+        a.bar_label(bars, fmt="%.2f", fontsize=7.5, padding=2)
+    a.set_yticks(y, names)
+    a.set(xlim=(0, 8.6), ylim=(4.3, -0.55), xlabel="Rain-rate RMSE (mm/h), lower is better")
+    a.grid(axis="x")
+    a.legend(loc="upper right", fontsize=7.5, handlelength=1)
+    for j, case in enumerate(cases):
+        r = base.loc[case, "range"]
+        b.barh(y[j] - 0.17, r.wet_gain, height=0.3, color=BLUE, label="Wet gain" if j == 0 else None)
+        b.barh(y[j] + 0.17, -r.dry_cost, height=0.3, color=GRAY, label="Dry cost" if j == 0 else None)
+        b.errorbar(
+            r.skill, y[j], xerr=[[r.skill - r.skill_low], [r.skill_high - r.skill]],
+            fmt="o", color=INK, ms=5, capsize=2, lw=1, label="Skill, 95%" if j == 0 else None,
+        )
+        nn = base.loc[case]
+        b.annotate(
+            f"Carry {nn.at['C', 'skill']:+.1f} / Reset {nn.at['R', 'skill']:+.1f}".replace("-", "\u2212"),
+            (1.0, y[j] + 0.47), fontsize=7.5, ha="right", color=GRAY,
+        )
+    b.axvline(0, color=INK, lw=0.8)
+    b.set_yticks(y, [])
+    b.set(xlim=(-0.85, 1.0), ylim=(4.3, -0.55), xlabel="Fraction of always-zero MSE")
+    b.grid(axis="x")
+    b.legend(loc="upper left", fontsize=7.5, handlelength=1)
     save(fig, "networks")
 
 
