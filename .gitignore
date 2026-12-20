@@ -26,3 +26,8 @@
 !/tests/test_data.py
 !/tests/test_training.py
 !/tests/test_checks.py
+
+# Results manuscript and pre-scoring protocol
+!/docs/results/
+!/docs/results/protocol.md
+!/docs/results/results.tex
