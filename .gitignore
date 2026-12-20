@@ -1,4 +1,4 @@
-# Only explicitly reviewed bootstrap sources are public.
+# Only explicitly reviewed sources and publication artifacts are tracked.
 *
 !/.gitignore
 !/README.md
@@ -7,8 +7,6 @@
 !/tests/
 !/tests/test_environment.py
 !/docs/
-!/docs/project-definition/
-!/docs/project-definition/project-definition.tex
 !/docs/mathematical-model/
 !/docs/mathematical-model/mathematical-model.tex
 
@@ -21,16 +19,14 @@
 !/oisac/model.py
 !/oisac/train.py
 !/oisac/checks.py
-!/oisac/report.py
 !/tests/test_gate01.py
 !/tests/test_data.py
 !/tests/test_training.py
 !/tests/test_checks.py
 
-# Results manuscript and pre-scoring protocol
+# Pre-scoring protocol
 !/docs/results/
 !/docs/results/protocol.md
-!/docs/results/results.tex
 
 # Paired experiments and verification. Derived materials stay local.
 !/oisac/resolution.py
@@ -39,6 +35,42 @@
 !/oisac/contrasts.py
 !/oisac/physical.py
 !/oisac/verify.py
-!/oisac/figures.py
-!/oisac/evidence.py
 !/tests/test_gate02.py
+
+# Consolidated paper, analyses and aggregate evidence.
+!/research/
+!/research/check.py
+!/research/compare.py
+!/research/figures.py
+!/research/history_test.py
+!/research/information.py
+!/research/layout.tex
+!/research/measurements.py
+!/research/replay.py
+!/research/report.pdf
+!/research/report.tex
+!/research/summarize.py
+!/research/swiss.py
+!/research/tables.py
+!/research/transfer.py
+!/research/values.tex
+!/research/plates/
+!/research/plates/history.pdf
+!/research/plates/information.pdf
+!/research/plates/networks.pdf
+!/research/plates/quantization.pdf
+!/research/plates/spatial.pdf
+!/research/evidence/
+!/research/evidence/a_history.csv
+!/research/evidence/a_matching.csv
+!/research/evidence/c_bands.csv
+!/research/evidence/c_diagnostics.csv
+!/research/evidence/c_strata.csv
+!/research/evidence/c_synthetic.csv
+!/research/evidence/quantization.csv
+!/research/evidence/study.csv
+!/research/evidence/transfer_delete.csv
+!/research/evidence/transfer_paired.csv
+!/research/evidence/transfer_paths.csv
+!/research/evidence/transfer_scores.csv
+!/research/evidence/transfer_units.csv

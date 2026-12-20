@@ -9,7 +9,7 @@
 \usepackage[hidelinks,bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
 \definecolor{ink}{HTML}{142F46}
 \definecolor{accent}{HTML}{126864}
-\newcommand{\doctype}{02 — Mathematical Model}
+\newcommand{\doctype}{Mathematical Model}
 \newcommand{\byline}{Faculty of Engineering}
 \newcommand{\smalltype}{\fontsize{8}{10}\selectfont}
 \hypersetup{pdftitle={Integrated Communication and Sensing for Weather Estimation via Wireless Communication Networks},pdfsubject={\doctype},pdfauthor={\byline}}
@@ -26,14 +26,10 @@
 \bibliographystyle{ieeetr}
 
 \newcommand{\labeltext}[1]{{\color{accent}\fontsize{9}{11}\selectfont\addfontfeatures{LetterSpace=9}\MakeUppercase{#1}}}
-\newcommand{\universitylogo}[1]{%
-  \includegraphics[width=34mm,trim=254bp 235bp 231bp 169bp,clip]{#1}}
 \begin{document}
 \microtypesetup{activate=false}
 \color{ink}
 \vspace*{6mm}
-\IfFileExists{docs/tau-english.pdf}{\universitylogo{docs/tau-english.pdf}}{%
-  \IfFileExists{../tau-english.pdf}{\universitylogo{../tau-english.pdf}}{\rule{0pt}{18mm}}}
 \par
 \vspace{\stretch{2}}
 {\color{accent}\fontsize{15}{18}\selectfont\doctype\par}
@@ -89,12 +85,12 @@ Integrated Communication and Sensing
 \newcommand{\anchorpage}[1]{\phantomsection\label{sec:#1}}
 \newcommand{\sheet}[3]{\clearpage\def\running{#1}\pdfbookmark[2]{#3}{s.#2}%
  \anchorpage{#2}{\Large\bfseries #3\par}\nobreak\vspace{2pt}}
-\newcommand{\gate}[2]{\clearpage\pdfbookmark[1]{GATE #1 — #2}{g.#1}%
- {\large\bfseries GATE #1 — #2\par}\vspace{2pt}\hrule\vspace{6pt}}
-\newcommand{\kpi}[3]{\def\running{KPI #1}\pdfbookmark[2]{KPI #1: #3}{k.#1}%
- \anchorpage{#2}{\Large\bfseries KPI #1: #3\par}\nobreak}
-\newcommand{\subkpi}[2]{\par\addvspace{8pt}\pdfbookmark[3]{KPI #1: #2}{sk.#1}%
- \anchorpage{#1}{\large\bfseries KPI #1: #2\par}\nopagebreak}
+\newcommand{\parttitle}[2]{\clearpage\pdfbookmark[1]{Part #1 — #2}{g.#1}%
+ {\large\bfseries Part #1 — #2\par}\vspace{2pt}\hrule\vspace{6pt}}
+\newcommand{\study}[3]{\def\running{Section #1}\pdfbookmark[2]{Section #1: #3}{k.#1}%
+ \anchorpage{#2}{\Large\bfseries Section #1: #3\par}\nobreak}
+\newcommand{\substudy}[2]{\par\addvspace{8pt}\pdfbookmark[3]{Section #1: #2}{sk.#1}%
+ \anchorpage{#1}{\large\bfseries Section #1: #2\par}\nopagebreak}
 \newcommand{\note}[1]{\par\smallskip{\small\color{black!78}#1\par}}
 \def\running{System}
 \fancyhead[R]{\smalltype \doctype\enspace / \enspace\running}
@@ -205,9 +201,9 @@ in Coordinated Universal Time (UTC). A missing quantity has no numerical value.
 \entry{register}{Parameter register and procedure}
 \entry{references}{References}
 
-\gate{01}{Verify the native-resolution reference}
-\kpi{01}{data}{Verify alignment and split independence}
-\subkpi{01.1}{Align measurements}
+\parttitle{01}{Verify the native-resolution reference}
+\study{01}{data}{Verify alignment and split independence}
+\substudy{01.1}{Align measurements}
 A commercial microwave link (CML) has two endpoints. Work with a single
 transmitting direction \(\ell\) at a time. Reversing direction can change both the
 carrier and the reported power. Index the path by distance \(x\) from the transmitter.
@@ -265,7 +261,7 @@ This difference survives even with perfect radios.
 \para{Polarity}At \(T=10\) and \(P=-50\) dBm the loss is 60 dB. Lowering only
 \(P\) by 0.6 dB raises the loss to 60.6 dB. This checks the sign before any fit.
 
-\sheet{KPI 01}{clocks}{Two clocks and one ten-minute observation}
+\sheet{Section 01}{clocks}{Two clocks and one ten-minute observation}
 OpenMRG \src{5} follows 364 paths in both directions in Gothenburg from
 June through August 2015. Each of the 728 directional records has its own
 identifier linking its powers to the carrier, length, polarization and endpoints.
@@ -307,7 +303,7 @@ An input reported as a rate contributes its integral over the minute.
 Smoothing across an edge would move water into another target. Two totals of 0.2 and 0.4 mm
 give \(6(0.2+0.4)/2=1.8\,\rate\). Multiplying by \(1/6\) h returns 0.3 mm.
 
-\sheet{KPI 01}{masks}{Which intervals count?}
+\sheet{Section 01}{masks}{Which intervals count?}
 A model can only be compared with itself on identical cases. Before any
 fit, two masks fix which intervals form inputs and which are scored. Both
 are computed once from native data and shared by every condition.
@@ -343,8 +339,8 @@ report is unavailable for that whole day. An unavailable gauge leaves its depths
 make the pair ineligible and cannot establish a dry interval on \pageof{split}.
 Eligibility depends on availability, never on the target's magnitude.
 
-\sheet{KPI 01}{split}{Geometry and independent time partitions}
-\subkpi{01.2}{Isolate splits}
+\sheet{Section 01}{split}{Geometry and independent time partitions}
+\substudy{01.2}{Isolate splits}
 A gauge near one end of a long path can lie far from its midpoint.
 Distance to the segment answers the more relevant question of how close
 the gauge is to any part of the beam. We project endpoints \(\mathbf c_{\ell,0},\mathbf c_{\ell,1}\) and
@@ -397,8 +393,8 @@ This dependence will matter again when we quantify uncertainty on
 \pageof{uncertainty}.
 
 \clearpage
-\kpi{02}{model}{Verify the recurrent estimator and isolate memory}
-\subkpi{02.1}{Check fidelity}
+\study{02}{model}{Verify the recurrent estimator and isolate memory}
+\substudy{02.1}{Check fidelity}
 What is one step of memory? The paper compresses 90 ten-second readings
 into quarter-hour extrema \src{1}, Eq.~8. Here the target spans
 ten minutes, so one recurrent input summarizes 60 readings. The extrema
@@ -449,7 +445,7 @@ undefined. The two coordinatewise maps \(\mathcal Z_x,\mathcal Z_m\)
 remain fixed. Otherwise an apparent gain from retraining could be due
 entirely to moving the origin of the input scale.
 
-\sheet{KPI 02}{crosswalk}{Fidelity crosswalk}
+\sheet{Section 02}{crosswalk}{Fidelity crosswalk}
 The Swedish experiment in \src{1} used 40 full-duplex links and eight
 gauges in 2017. The thesis \src{2} supplies related background. The comparison
 below uses the journal method as the reference and follows the one-step branch
@@ -479,7 +475,7 @@ Rain coefficients & Not used by the network & Earlier ITU table & P.838-3, only 
 Here short records restart from zero and remain eligible. Both modes see every
 complete interval. Scales use native training data only, as defined on \pageof{model}.}
 
-\sheet{KPI 02}{network}{How link properties enter the rain estimate}
+\sheet{Section 02}{network}{How link properties enter the rain estimate}
 The same loss over twice the distance suggests a lower uniform rain rate.
 The network therefore needs a description of the link as well as its power
 trace. In the one-step network (OSN) of \src{1}, Fig.~1, two
@@ -541,7 +537,7 @@ same rule with \(h_t^2\), from initial moments 0 and 1. Even if the GRU is
 cleared, those moments can reveal earlier intervals. Disabling the layer in
 both modes removes this extra history channel.
 
-\sheet{KPI 02}{cell}{Signal flow through a GRU cell}
+\sheet{Section 02}{cell}{Signal flow through a GRU cell}
 A receiver level can drift slowly for hours and then change within one
 interval. A GRU lets different coordinates respond on different time scales.
 For layer \(a\) the current input is \(\mathbf v_t^{(1)}=\mathcal Z_x(\mathbf x_{\ell t}^q)\)
@@ -608,7 +604,7 @@ the incoming state. As it approaches zero, the candidate dominates. Starting
 from zero, convex mixing keeps every finite hidden coordinate in \([-1,1]\).
 This bound applies to hidden states, not the linear rain head.
 
-\sheet{KPI 02}{conventions}{Which quantity does the gate control?}
+\sheet{Section 02}{conventions}{Which quantity does the gate control?}
 The paper and the estimator both use two GRU layers. To compare them,
 follow a single hidden coordinate through the update. Write \(\mathbf z_J\)
 for the journal gate and keep \(\mathbf z\) for the implemented gate in
@@ -663,7 +659,7 @@ layers. The static ReLU and unclipped linear output in \eqref{eq:head}
 come from the pinned estimator \src{3}. The \(0.65\,\db\) correction
 in \src{1}, Eq.~9, belongs to its power-law comparison only.
 
-\sheet{KPI 02}{loss}{Training criterion and its effect on the estimate}
+\sheet{Section 02}{loss}{Training criterion and its effect on the estimate}
 A long dry period supplies many opportunities to reduce the error
 by predicting zero. To give wet intervals more influence, the proposed
 criterion adopts the rain distribution factor in \src{1}, Eqs.~16--18. For a rate \(y\ge0\), let
@@ -716,7 +712,7 @@ data. A change in bias need not imply a change in receiver calibration.
 For example, a dry observation predicted at \(1\,\rate\) in a two-position batch
 contributes \(+0.05\) to its output derivative. A descent step reduces it.
 
-\sheet{KPI 02}{bptt}{Backpropagation through the two recurrent layers}
+\sheet{Section 02}{bptt}{Backpropagation through the two recurrent layers}
 A loss at one time can reach an earlier state through either recurrent
 layer. We can trace both routes by the chain rule. Write
 \(\bar{\mathbf v}=\partial\mathcal L/\partial\mathbf v\) for a column gradient. The head sends \(\delta_i\mathbf w_h\) into the top
@@ -776,7 +772,7 @@ with the loss at \(\theta+h\mathbf d\) minus that at \(\theta-h\mathbf d\), divi
 Hold detached inputs fixed, avoid ReLU kinks and vary \(h\) to separate
 second-order truncation from roundoff. At smooth points the leading even Taylor terms cancel in the numerator,
 leaving an error proportional to the square of the step.
-\sheet{KPI 02}{fit}{How far can a training error travel?}
+\sheet{Section 02}{fit}{How far can a training error travel?}
 The forward state can remember an event longer than the derivative can
 reach it. This distinction matters for rain. A wet antenna may still affect
 the input long after the shower that wetted it. Erasing the state every
@@ -798,7 +794,7 @@ one \(192\times D_a\) block must draw each \(64\times D_a\) gate block
 separately. The bounds are 0.297 for the first input matrices, 0.217 for all
 other GRU matrices, 0.562 for \(W_m\) and 0.272 for the head. All biases,
 including the candidate recurrent bias, are set to zero, replacing any library
-default. The proposal uses three paired starts, no dropout or weight decay,
+default. The experiment uses three paired starts, no dropout or weight decay,
 and no pretrained parameters.
 
 \para{Lanes and updates}Each training direction is one \emph{lane}, so
@@ -839,8 +835,8 @@ initial states, data order and learning rates. Comparing the two running minima
 separates the effect of the extra updates from a change in initialization.
 A minimum at the final epoch leaves convergence open.
 
-\sheet{KPI 02}{state}{What a reset actually removes}
-\subkpi{02.2}{Isolate state}
+\sheet{Section 02}{state}{What a reset actually removes}
+\substudy{02.2}{Isolate state}
 Even if the internal reset gate closes, the update gate can still pass the
 old state directly in \eqref{eq:gru}. To exclude the past, the external
 intervention must remove the incoming state of both layers.
@@ -907,8 +903,8 @@ differ. The comparison estimates the effect of the whole state policy.
 
 
 \clearpage
-\kpi{03}{native}{Establish repeatable native scores}
-\subkpi{03.1}{Benchmark both modes}
+\study{03}{native}{Establish repeatable native scores}
+\substudy{03.1}{Benchmark both modes}
 The native condition \(N\) trains and evaluates each mode at the
 instrument's reported resolution. Each random start \(s\) gives one such
 reference for each mode \(b\). Native readings already
@@ -968,8 +964,8 @@ supplies three residuals of zero in \(\rate\). The pooled RMSE is
 \(0.5\,\rate\). Pooling weights each pair once before taking a square root.
 The distinction matters when directions have unequal coverage.
 
-\sheet{KPI 03}{replay}{Bias, scatter and reproducibility}
-\subkpi{03.2}{Replay results}
+\sheet{Section 03}{replay}{Bias, scatter and reproducibility}
+\substudy{03.2}{Replay results}
 Consider two estimators with identical RMSE. One may consistently
 overestimate rain. The other may alternate equally large positive and
 negative errors. Subtracting the mean residual isolates the fluctuating
@@ -1018,9 +1014,9 @@ OpenMRG protocol. Changing the time base, gauges, rain prevalence or
 partition changes both the errors and their normalizer. These results
 give context for the validation scores, with no common pass threshold.
 
-\gate{02}{Quantify the effects of coarser RSL}
-\kpi{04}{grid}{Locate degradation with fixed weights}
-\subkpi{04.1}{Measure sensitivity}
+\parttitle{02}{Quantify the effects of coarser RSL}
+\study{04}{grid}{Locate degradation with fixed weights}
+\substudy{04.1}{Measure sensitivity}
 A nominal resolution describes the instrument. The values available to an
 estimator have also passed through a reporting system. Which of the two
 can we coarsen without reconstructing an unobserved signal?
@@ -1063,12 +1059,12 @@ over the interval. This fixes the midpoint as the reconstruction,
 \end{equation}
 Had the reports been multiples of \(0.3\,\db\) relative to zero dBm, this
 edge would put zero and \(+0.3\) in the same \(0.6\,\db\) bin, centered
-at \(+0.15\,\dbm\). The primary proposal uses \(\phi=0\) and widths \(0.6,1.2\,\db\), with
+at \(+0.15\,\dbm\). The primary comparison uses \(\phi=0\) and widths \(0.6,1.2\,\db\), with
 \(2.4\,\db\) optional. Native RSL passes unchanged. Only the additional
 digital operation precedes feature extraction. Transmit power, clocks,
 gaps and gauge targets stay fixed.
 
-\sheet{KPI 04}{bins}{Boundaries, phase and information loss}
+\sheet{Section 04}{bins}{Boundaries, phase and information loss}
 \para{Synthetic example}The eight illustrative levels below are equally
 spaced for clarity. With \(P=-50.7\,\dbm\), \(q=1.2\,\db\) and zero shift,
 \(j_c=\lfloor-50.55/1.2\rfloor=-43\). The interval
@@ -1124,7 +1120,7 @@ not commute with averaging. At \(q=1.2\,\db\) and zero shift, two copies of
 Quantizing the mean yields \(-49.95\,\dbm\). Averaging the three
 reconstructed levels yields \(-50.75\,\dbm\).
 
-\sheet{KPI 04}{onset}{Fixed weights and the first supported step}
+\sheet{Section 04}{onset}{Fixed weights and the first supported step}
 Suppose the radio begins reporting coarser levels but the estimator
 still expects the old distribution. For each mode and start, denote by \(\theta_{b,s}^{0}\) the weights selected
 on native validation. Let \(\mathcal F_b\) be the prediction function on a
@@ -1154,7 +1150,7 @@ and NRMSE. For NBIAS and bias, the change retains its sign and must be
 read alongside the original value. Every subtraction uses the same
 \(\mathcal I\), so changing coverage cannot explain a difference.
 
-\subkpi{04.2}{Identify onset}
+\substudy{04.2}{Identify onset}
 Let \(\mathcal Q\) be the prespecified set of primary steps and \(L^F(q)\) the lower
 endpoint of a simultaneous interval for \(D_C^F(q;\mathrm{NRMSE})\) across
 those steps (\pageof{uncertainty}). The first step at which an increase can be distinguished from zero
@@ -1175,8 +1171,8 @@ by half a bin while retaining nesting. Report both origins separately.
 The primary comparison keeps \(\phi=0\) regardless of its outcome.
 
 \clearpage
-\kpi{05}{adapt}{Separate adaptation gains from residual loss}
-\subkpi{05.1}{Measure gain}
+\study{05}{adapt}{Separate adaptation gains from residual loss}
+\substudy{05.1}{Measure gain}
 A coarse value stands for a whole group of possible readings. The rain
 rate typically associated with that group can differ from the rate a model
 assigns to its midpoint. A fresh fit \(\theta^q_{b,s}\) can learn this new
@@ -1206,7 +1202,7 @@ Positive gain means retraining lowered error. For signed bias report the shift
 \(Z_{b,M_q}-Z_{b,F_q}\) in that direction, so a positive shift always means
 higher predictions relative to the same gauges.
 
-\subkpi{05.2}{Measure residual loss}
+\substudy{05.2}{Measure residual loss}
 The remaining difference from native performance contains whatever
 retraining did not offset. Adding and subtracting the fixed-weight score
 splits this difference into terms with separate physical interpretations,
@@ -1227,7 +1223,7 @@ including optimization and the choice of training epoch. Residual error also
 depends on finite data, capacity and the loss. Negative residuals can reflect
 regularization or sampling variation. Neither sign identifies a physical limit.
 
-\sheet{KPI 05}{matrix}{Which comparisons isolate adaptation?}
+\sheet{Section 05}{matrix}{Which comparisons isolate adaptation?}
 One native fit can be exposed to every measurement grid. A fit adapted
 to a coarse grid is needed only on that grid. The upper and lower halves
 of the matrix repeat this construction with and without access to history.
@@ -1279,8 +1275,8 @@ breaks the corresponding pair. Averaging over whichever fits happened
 to succeed would make the apparent benefit depend on which runs survived.
 
 \clearpage
-\kpi{06}{memory}{Test whether memory mitigates quantization loss}
-\subkpi{06.1}{Isolate the interaction}
+\study{06}{memory}{Test whether memory mitigates quantization loss}
+\substudy{06.1}{Isolate the interaction}
 A carry model may be better at every resolution because it tracks dry power
 drift. That alone says little about whether its advantage grows as bins widen.
 Compare changes in the same score on the same cases. Let \(X\) in a superscript
@@ -1328,8 +1324,8 @@ degrades, describe a relative advantage rather than a loss that was prevented.
 A true zero means equal changes. An interval crossing zero cannot establish
 equality. Always show each absolute score and direction of bias.
 
-\sheet{KPI 06}{subbin}{A test for variation hidden inside one bin}
-\subkpi{06.2}{Test changes within a bin}
+\sheet{Section 06}{subbin}{A test for variation hidden inside one bin}
+\substudy{06.2}{Test changes within a bin}
 A small change in power need not be hidden. Whether it is visible depends on
 its position relative to the bin edge. The original power record lets us
 identify these cases after the predictions have been made. For pair \(i=(\ell,t)\), let
@@ -1374,7 +1370,7 @@ conditional comparison cannot measure a prospective detector's sensitivity.
 Wet antennas and delays between path rain and gauge rain remain plausible
 explanations.
 
-\sheet{KPI 06}{regimes}{Where in the storm cycle does history help?}
+\sheet{Section 06}{regimes}{Where in the storm cycle does history help?}
 A carry advantage that grows with \(q\) can arise in three ways. History
 can reveal rain hidden inside a coarse bin, which is the hypothesis. It can
 also track a drifting dry level, or keep the estimate high while an antenna
@@ -1420,7 +1416,7 @@ scale \(\mathrm{RMSE}\) by regime alongside, for physical reading.
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
 Where the interaction concentrates & Most consistent explanation\\ \midrule
-Onset and storm interior, with KPI 06.2 agreeing & Rain information hidden by the coarse bin\\
+Onset and storm interior, with Section 06.2 agreeing & Rain information hidden by the coarse bin\\
 Steady dry weather & Tracking or correcting the dry level\\
 Recession & Rain persistence or antenna drying. Compare delayed drying on \pageof{dry}\\
 \bottomrule
@@ -1430,7 +1426,7 @@ The bands for these terms are exploratory (\pageof{uncertainty}), and each needs
 its own storm support. The split locates an effect. It cannot by itself prove
 a mechanism, because rain, wetting and drift overlap in time.
 
-\sheet{KPI 06}{limits}{Information that earlier samples can supply}
+\sheet{Section 06}{limits}{Information that earlier samples can supply}
 Let \(Y\) be the target rate, \(X_q\) the current coarse extrema and metadata,
 and \(\mathcal H_q\) all available earlier coarse features since the last reset.
 For this argument use population expectations, finite second moments and
@@ -1482,8 +1478,8 @@ A fitted carry model may underperform reset. Neither outcome contradicts the pro
 
 
 \clearpage
-\kpi{07}{intensity}{Measure dependence on rainfall intensity}
-\subkpi{07.1}{Compare intensity classes}
+\study{07}{intensity}{Measure dependence on rainfall intensity}
+\substudy{07.1}{Compare intensity classes}
 Classify pairs once by the gauge target. If the predicted rate defined the class,
 a missed shower could move into the dry group and disappear from the wet error.
 For a positive boundary \(r_L\) in \(\rate\) define the partition
@@ -1529,8 +1525,8 @@ where \(J_0=|\mathcal I_0|>0\). Negative outputs explain how a small signed bias
 with positive estimates on many dry intervals. A sign alone has no
 calibration as a wet-weather decision.
 
-\sheet{KPI 07}{physical}{Translate the quantizer step into a physical scale}
-\subkpi{07.2}{Explain failures}
+\sheet{Section 07}{physical}{Translate the quantizer step into a physical scale}
+\substudy{07.2}{Explain failures}
 Under uniform rain, stable transmit power and fixed non-rain loss, an increase
 in attenuation of \(q\) dB corresponds to a decrease in received power of \(q\)
 dB. Start from zero rain and invert \eqref{eq:path} for a single link,
@@ -1578,7 +1574,7 @@ from existing rain \(R_0\), an additional step corresponds instead to
 Sub-window variability, wet antennas and spatial averaging further weaken
 a direct threshold interpretation.
 
-\sheet{KPI 07}{dry}{Dry variability, wet antennas and failure traces}
+\sheet{Section 07}{dry}{Dry variability, wet antennas and failure traces}
 \para{An observable dry scale}A level drifting slowly with temperature can have a large seasonal spread
 and very little motion within ten minutes. We want the latter. The proposed
 reference consists of complete gauge-dry training windows with constant TSL, preceded by six dry hours. This proposed
@@ -1632,7 +1628,7 @@ large errors. For each type the worst case, earliest on ties, and two
 neighbouring intervals on either side expose transmitter changes, gauge
 disagreement, outages and the size of the fade relative to \(q\).
 
-\sheet{KPI 07}{uncertainty}{Paired uncertainty at storm scale}
+\sheet{Section 07}{uncertainty}{Paired uncertainty at storm scale}
 Ten-second readings, directions affected by the same storm and windows sharing
 gauges are dependent. A single storm moving past four paths is still one weather event. Its dry margins belong with it.
 The target of inference is variation across comparable storms on these paths,
@@ -1811,7 +1807,7 @@ levels is impossible for the indistinguishable records on \pageof{limits}.
 A useful estimate of rainfall can nevertheless survive that loss.
 
 \sheet{Synthesis}{register}{Parameter register}
-Status \textbf{D} means set by the Project Definition. \textbf{P} marks protocol
+Status \textbf{D} means set by the study design. \textbf{P} marks protocol
 choices fixed before test scoring. Observed values come from training data.
 \par\smallskip
 {\footnotesize\renewcommand{\arraystretch}{1.18}
@@ -1850,7 +1846,7 @@ Light rain & \(0<y\le2.4\,\rate\) & \eqref{eq:classes} & P\\
 Regimes & Onset, interior, one-hour recession, steady dry & \eqref{eq:regimes} & P\\
 \bottomrule
 \end{tabularx}}
-\para{Scope}The revised proposal was approved on 17 December 2026.
+\para{Scope}
 The estimator adapts \src{1}. The shifted grid tests sensitivity with
 native weights only. The primary search excludes the stress case.
 
@@ -1920,7 +1916,7 @@ Specific attenuation model for rain for use in prediction methods}, 2005.
 Eqs.~1--5 and Tables~1--5.}
 \sourceitem{7}{D. Jacoby, J. Ostrometzky, G. Zussman and H. Messer.
 \textit{Rainfall Retrieval from Wireless Links via Hybrid Learning with Dynamic
-Gating Approach}. ICASSP 2026 manuscript, Sections 3.1--3.2 and Table~1.
+Gating Approach}. IEEE ICASSP 2026, 5971--5975, Sections 3.1--3.2 and Table~1.
 Used for evaluation context.}
 \sourceitem{8}{D. P. Kingma and J. Ba.
 \href{https://arxiv.org/abs/1412.6980}{Adam: A Method for Stochastic Optimization}.

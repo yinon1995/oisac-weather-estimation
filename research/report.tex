@@ -1,0 +1,269 @@
+\input{layout}
+\hypersetup{pdftitle={Does Temporal Recurrence Justify Its Complexity? Quantization and Rainfall Estimation Across Microwave Networks},pdfauthor={Yinon Coscas}}
+\fancyfoot[L]{\footnotesize\sffamily Yinon Coscas \quad / \quad Tel Aviv University}
+\newcommand{\vnum}[1]{\ifcsname v:#1\endcsname\csname v:#1\endcsname\else\errmessage{Missing value #1}\fi}
+\newcommand{\rows}[1]{\csname v:#1\endcsname}
+\newcommand{\tabstart}[1]{\par\begingroup\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\tabend}{\bottomrule\end{tabular*}\par\endgroup}
+\input{values}
+\linespread{1.09}
+\renewcommand\arraystretch{1.2}
+\begin{document}\color{ink}
+
+\start{01 \quad RESEARCH SUMMARY}{\raggedright Does Temporal Recurrence Justify Its Complexity?}
+{\large\itshape Quantization and Rainfall Estimation Across Microwave Networks\par}
+{\sffamily\small Yinon Coscas \quad Faculty of Engineering, Tel Aviv University\par}
+
+Rain weakens a microwave signal. Quantization rounds signal power to discrete levels. A small change in rain can then leave the reported power unchanged. We tested whether retaining earlier measurements helps estimate the current rain rate when the receiver reports coarser levels.
+
+\topic{Useful history, limited evidence for recurrence}
+\textbf{Information.} After adding a 1.2 dB step, a simple cue from the previous two hours improved prediction of dry, light or stronger rain by \vnum{bits} bits per window. Most predictive value came from the current measurement window.
+
+\textbf{Algorithm.} A gated recurrent unit (GRU) passes a learned summary of earlier windows to the next estimate. On four familiar Swedish links, a version trained to clear that summary every ten minutes (Reset) beat the version retaining it (Carry). At 1.2 dB, fixed Carry error in mm/h rose. Refitting recovered part of the observed loss. At neither step (0.6 or 1.2 dB) could we establish a loss relative to mean rain or a reliable benefit from memory in limiting that loss.
+
+\textbf{Engineering.} On unfamiliar links, a two-coefficient regression using the current power range had lower overall error than either neural model. It required no local calibration. The recurrent model uses absolute power levels that can change dramatically across equipment. The range cancels constant power offsets. All three models used only Swedish training labels for the comparisons below.
+
+\tabstart{lrrrrr}
+Population & Pairs & Carry & Reset & Range & Range minus Carry, 95\%\\\midrule
+\rows{main}\tabend
+\note{Rain-rate root mean square error (RMSE) in \rate{}. Lower is better. Each row uses the same observations for all models. The disjoint-gauge row is a subset of unseen Sweden. Italy uses half-hour rates, all others ten-minute rates. Intervals resample weather blocks on the observed paths.}
+
+\topic{A decision for a new network}
+The \vnum{CEntries}-parameter recurrent model has no demonstrated, transferable advantage here that pays for its complexity. Start with a range baseline and measure dry bias and peak errors separately. On familiar links, especially in stronger rain, the neural models can earn their cost. Whether the recurrent state itself earns that cost remains open.
+
+\start{02 \quad EXPERIMENTAL DESIGN}{From power readings to paired rain estimates}
+A path through rain accumulates attenuation. If rain were uniform at rate $Y$, the additional loss would be approximately $k\ell Y^\alpha$ dB, with length $\ell$ in km and coefficients depending on frequency and polarization [8]. At light rates, a change in loss may stay inside one power bin. A preceding fade may help distinguish rain onset from drying. Antenna wetting, transmitter changes and baseline drift complicate that interpretation.
+
+\topic{Reference measurements}
+OpenMRG [4] covers Gothenburg in June--August 2015. Every ten minutes, form $X=(P_{\min},P_{\max},T_{\min},T_{\max})$ from 60 complete pairs of received and transmitted powers in dBm. Convert each nearby gauge's accumulated depth to \rate{} by multiplying by six, then average. A gauge measures a point, whereas attenuation integrates along a path.
+
+\tabstart{llrrll}
+Direction ID & Path & GHz & km & Polarization & Gauges within 3 km\\\midrule
+527 B & 10192 & 29.27 & 2.21 & Vertical & Jarn, Askim\\
+529 B & 10067 & 29.19 & 2.87 & Horizontal & Jarn, Askim\\
+569 A & 10173 & 29.21 & 1.64 & Vertical & Jarn, Askim\\
+651 A & 10042 & 38.32 & 1.28 & Vertical & Torp, Drakeg\\
+\tabend
+Rank directions by training coverage after geometry and gauge checks, keeping one per path. Divide time at the middle of dry runs lasting at least six hours. Choose weather boundaries nearest the 60\% and 80\% time marks. The first two periods end at 26 July 17:50 and 13 August 09:30 UTC, respectively.
+
+\tabstart{lrrrr}
+Period & Valid pairs & Wet pairs & All blocks & Wet blocks\\\midrule
+Training & \vnum{trainall}&\vnum{trainwet}&\vnum{trainallBlocks}&\vnum{trainwetBlocks}\\
+Validation & \vnum{validationall}&\vnum{validationwet}&\vnum{validationallBlocks}&\vnum{validationwetBlocks}\\
+Test & \vnum{testall}&\vnum{testwet}&\vnum{testallBlocks}&\vnum{testwetBlocks}\\
+\tabend
+
+\topic{A controlled change in access to the past}
+We adapted the Habi--Messer one-step estimator [1,2] using PyNNcml [3]. Both versions receive the same current extrema, frequency, length and polarization. Carry passes both hidden states forward. Reset starts both layers at zero on every input in training and evaluation. Both retain within-window variation.
+
+Each path starts fresh after a radio gap or split boundary. Missing gauge labels suppress scoring while continuous radio still advances state. Independent gauge sums agreed on every test target. At stream starts and up to two steps later, a separate expansion of the recurrent equations reproduced 9,000 outputs within $2\times10^{-6}$ \rate{}. The primary comparison was specified before test scoring. Subsequent history, baseline and transfer studies are exploratory.
+
+\start{03 \quad RESOLUTION AND RETRAINING}{Where does estimation begin to deteriorate?}
+
+Native readings already have finite precision. Reported gaps include 0.3 and 0.4 dB. We coarsen only $P$ before constructing $X$, preserving transmitter readings, targets and masks. For step $q$ and edge $a=-0.15$ dBm, return the midpoint of the containing half-open bin,
+\[
+ Q_q(P)=a+q\left(\left\lfloor(P-a)/q\right\rfloor+\tfrac12\right).
+\]
+For example, $-48.0$ dBm maps to $-47.85$ dBm at 0.6 dB. We compare native weights on degraded inputs (fixed) with models trained and evaluated at the same step (refitted).
+
+\plate{quantization}{1}{Left, change from native Carry RMSE. Right, the extra penalty paid by Reset relative to Carry, normalized by mean gauge rain. Bars are paired 95\% intervals. The 2.4 dB stress test (*) is separate from the two primary steps.}
+
+\tabstart{lrrrrrr}
+Mode & dB & Fixed RMSE & Refit RMSE & Fixed change & Gain & Residual\\\midrule
+\rows{change}\tabend
+\note{RMSE in \rate{}. Last three columns use normalized RMSE. Fixed change equals refitting gain plus residual change from native, before rounding.}
+
+\textbf{Onset.} Fixed Carry RMSE rose by $\vnum{DFabs120}$ \rate{} at 1.2 dB. The primary normalized changes were $\vnum{DF60}$ and $\vnum{DF120}$. Neither established an onset. The primary band covers four contrasts and recomputes the rain denominator. Low-rain draws widen it relative to the exploratory physical-unit band. Moving the bin edge to $+0.15$ dBm changed the 1.2 dB penalty to $\vnum{DSabs120}$ \rate{}.
+
+\textbf{Recovery.} At 1.2 dB the normalized gain was $\vnum{gain120}$. At the stress step the physical penalty fell from $\vnum{DFabs240}$ to $\vnum{DMabs240}$ \rate{}. Refitting helped there in point estimates. Residual error can reflect fitting and distribution mismatch as well as information loss.
+
+\start{04 \quad MEMORY AND RAIN INTENSITY}{Can memory compensate for a coarse receiver?}
+
+Let $E_b(q)$ denote normalized RMSE for policy $b$ and $N$ its native condition. A general accuracy lead cancels when we subtract the gap at native resolution,
+\[
+ M(q)=[E_R(q)-E_R(N)]-[E_C(q)-E_C(N)] .
+\]
+Positive $M$ favours Carry in relative change. If both models improve, a positive value need not imply recovery from damage. With matched training the two primary values were $\vnum{IM60}$ and $\vnum{IM120}$. Fixed weights gave $\vnum{IF60}$ and $\vnum{IF120}$. The intervals allow either sign. They do not establish equivalence.
+
+\topic{Rain intensity changes the interpretation}
+Light rain spans $0<Y\le2.4$ \rate{} (458 observations, 11 wet blocks). Stronger rain contributes 231 observations in only six blocks. For each subset divide RMSE and mean signed error by that subset's mean rain to obtain NRMSE and NBIAS. Positive bias means overestimation. Fixed and matched training are denoted F and M.
+
+\tabstart{llrrrrrr}
+& & \multicolumn{2}{c}{All weather} & \multicolumn{2}{c}{Light} & \multicolumn{2}{c}{Stronger}\\
+Model & Step (dB) & NRMSE & NBIAS & NRMSE & NBIAS & NRMSE & NBIAS\\\midrule
+\rows{rates}\tabend
+Light rain is generally overestimated and stronger rain underestimated. Matched light-rain interactions were $\vnum{light60}$ and $\vnum{light120}$. The stronger subset falls below our ten-block rule. Neither subset establishes a reliable memory advantage.
+
+\topic{Inside one received-power bin}
+At 1.2 dB, \vnum{within} wet windows in \vnum{withinBlocks} blocks had constant transmit power and varying native power inside one coarse bin. For each wet case in time order, find the nearest unused dry control with the same conditions, link, transmitter and code. Across \vnum{matches} matches, the mean wet-minus-dry gap was \vnum{rainGap} \rate{} at the gauges and $\vnum{carryGap}$ for matched Carry. The network failed to separate these cases on average. A coarse code cannot identify the erased analogue trajectory.
+
+\start{05 \quad INFORMATION}{What can earlier radio readings add?}
+
+Rain can persist between windows. Even so, a current ten-minute range may already capture much of the useful variation. To test what remains, predict three gauge classes (dry, light, stronger) twice. First use direction and exact current extrema. Then add one cue from the past.
+
+Write $H=T_{\max}-P_{\min}$ for an upper envelope of path loss in dB. Record whether its largest value over the preceding $k$ complete windows was above, equal to or below the current $H$. An earlier larger loss could indicate a fading storm. The cue uses no gauge history.
+
+\plate{information}{2}{Higher log score means the model assigned more probability to the observed class. Left, gain over current measurements. Right, gain in excess of the native gain on identical rows. Joint 95\% bands cover 30 supported contrasts. One millibit equals 0.001 bit.}
+
+\topic{A measurable gain after coarsening}
+At two hours, \vnum{infotest} test observations remained, including \vnum{infowet} wet cases in \vnum{infowet_blocks} blocks. At 1.2 dB the class prediction cost fell from \vnum{infoce_link} bits using direction alone to \vnum{infoce_current} using current measurements, then \vnum{infoce_history} with history. The gain was $\vnum{class}$ bits per window versus $\vnum{native}$ at native resolution.
+
+The paired increase was $\vnum{extra}$ bits. The one-hour cue also improved more at 1.2 dB. A full day of history left only eight wet blocks. That comparison cannot establish a reliable longer horizon.
+
+\topic{The limit of this evidence}
+A learned class probability and a rain-rate estimate answer different questions. With the same training cells, adding two hours of context moved overall rate RMSE from \vnum{informse_current} to \vnum{informse_history} \rate{}. Light-rain RMSE increased. Fewer distinct current inputs after rounding also make cell frequencies easier to estimate. These predictive gains do not measure continuous conditional mutual information exactly.
+
+\start{06 \quad ALGORITHM}{Does Carry need the correct sequence?}
+
+On familiar paths Carry exceeds Reset by $\vnum{seengap}$ \rate{}. All three starts favour Reset. That comparison changes the training policy. A second comparison keeps the trained Carry weights, metadata, target and current reading fixed and changes only the preceding sequence.
+
+\plate{history}{3}{Left, discard all but the most recent available inputs before the current window. Right, replace four hours of history with measured histories from other weather blocks. Positive values favour the correct sequence. The populations differ between panels.}
+
+\topic{Dependence on state}
+At native resolution, clearing state at inference raises Carry RMSE from \vnum{seenC} to \vnum{lag0}. Retaining one previous window gives \vnum{lag1}, three give \vnum{lag3}, and 144 give \vnum{lag144}. The network expects state. Training Reset to work without it yields \vnum{seenR}. Removing state from an already trained model overstates the cost of choosing a memoryless estimator.
+
+\topic{Benefit from the correct state}
+Use real validation sequences from the same path with identical current native extrema, uninterrupted four-hour context and constant transmit power throughout. Require three donor blocks, average losses over times within each block and weight blocks equally. The same targets and donors apply at each resolution.
+
+Native donor minus true RMSE was $\vnum{donor0}$ \rate{}. At 0.6 and 1.2 dB it was $\vnum{donor60}$ and $\vnum{donor120}$. Only \vnum{matchwet} of \vnum{matchmatched} matches were wet, including just one stronger case. The matches cover \vnum{fraction}\% of summed gauge rates. We cannot infer what correct history contributes at storm peaks.
+
+Reversing up to 24 prior inputs changes native error by $\vnum{reverse}$ \rate{} compared with chronological truncation. Reversal can create physically implausible transitions. A separate check used identical ordered pairs for the class cue and state substitution (Appendix). The cue helped identify the rain class at 1.2 dB. Carry's rate benefit remained unresolved even there.
+
+\start{07 \quad SPATIAL GENERALIZATION}{What changes on new Swedish links?}
+
+The same weather periods allow a test of unfamiliar paths within the original network. Among 728 directions on 364 path IDs, 116 paths have at least two gauges within 3 km. Keep the direction ranked highest for training coverage and require 90\% valid pairs separately in training and test. All 113 retained endpoint pairs are distinct. No reverse direction of a familiar link counts as unseen.
+
+\plate{spatial}{4}{Each point is one unseen path. Left, Carry beats Reset below zero. Right, range regression beats Carry below the diagonal. Distance uses frequency, length and polarization in units of their training standard deviations, relative to the nearest familiar path.}
+
+\topic{An advantage over Reset with a large absolute error}
+Across the 109 unseen paths, Carry minus Reset was $\vnum{unseengap}$ \rate{}. Carry won on \vnum{wins} paths. Range regression beat Carry on \vnum{unseenwinsC} and Reset on \vnum{unseenwinsR}. For metadata distances through one, above one through three, and above three, Carry / Reset errors were \vnum{near}, \vnum{middle} and \vnum{far} \rate{}. The increasing relative advantage reflects a steeper deterioration of Reset.
+
+\topic{How independent is a new path?}
+The \vnum{sharedpaths} unseen paths sharing at least one training gauge gave a gap of $\vnum{sharedmemory}$ \rate{}. The \vnum{newpaths} remaining paths gave $\vnum{newmemory}$. Removing all paths involving a single gauge can reverse the latter ordering. The disjoint group includes 17 paths whose midpoints are at least 5 km from any training midpoint. Their errors were \vnum{remote} \rate{}.
+
+Only one unseen direction is horizontally polarized. Seven share an endpoint within 50 m of a familiar endpoint. Excluding them gives \vnum{no_endpoint} \rate{}. Shared storms and shared hardware limit independent spatial comparisons.
+
+On unseen paths, matched $M$ was $\vnum{unseen60}$ and $\vnum{unseen120}$. Both neural models improved on their poor native scores. These contrasts cannot establish compensation for quantization damage.
+
+\start{08 \quad EXTERNAL VALIDATION}{Performance outside the training network}
+
+No target rain labels entered the transferred weights, scales or regression coefficients. Coverage rules were applied before scoring. For each June--August cohort, all methods use the same eligible times and gauges. Cross-country comparisons test a change of system, including instruments and weather.
+
+\plate{networks}{5}{The range fit retains lower aggregate error than either neural model on all three unfamiliar populations. Its error on familiar paths is higher. Read within each row group. Italy averages over a longer period. Paired intervals are on page 1.}
+
+\topic{Switzerland, CoMMon, 2011 [5]}
+One 1.85 km path supplies two polarizations near 37.4 GHz. Require complete four-second records, then retain one reading per 20 seconds. Sum ten one-minute depths at the interior gauge RG03 and multiply by six. There are \vnum{CH20wet} wet pairs in \vnum{CH20blocks} blocks. Carry minus Reset was $\vnum{CH20gap}$ \rate{}.
+
+The same cadence on familiar paths gives Carry / Reset of \vnum{SE20}. Full four-second Swiss data give \vnum{CH4}. Treating gauge stamps as ends instead of starts gives \vnum{CH20_clock}. A common gauge and possible clock drift limit interpretation. Matched $M$ reversed sign between steps ($\vnum{swiss60}$ and $\vnum{swiss120}$), with disagreement between starts at both steps.
+
+\topic{Italy, OpenRainER, 2022 [6]}
+Of 143 candidate paths, 29 qualify. Average three ten-minute predictions and compare with two complete 15-minute depths summed per gauge, averaged over two gauges and multiplied by two. The \vnum{ITwet} wet pairs span \vnum{ITblocks} blocks. Carry minus Reset was $\vnum{ITgap}$ \rate{}. A quarter-hour stamp shift gives \vnum{IT_clock} for the two models.
+
+Swedish half-hour controls give \vnum{SE10half30} with full sampling and \vnum{SE60half30} with one reading per minute. Thinning alone produced much smaller changes. Italian preprocessing is undisclosed. We avoided additional rounding of likely pre-averaged levels.
+
+\start{09 \quad ENGINEERING}{What can two coefficients buy?}
+
+For any instant in a window, loss $T-P$ lies between $L=T_{\min}-P_{\max}$ and $H=T_{\max}-P_{\min}$. These bounds need not occur simultaneously. Their difference measures total within-window variation,
+\[
+ D=H-L=(T_{\max}-T_{\min})+(P_{\max}-P_{\min}).
+\]
+Adding a constant to all transmit readings, or another constant to all received readings, leaves $D$ unchanged. Removing such offsets can help across different power budgets. It also discards sustained attenuation when rain stays nearly constant. Power control can increase $D$ even in dry weather.
+
+\topic{Fit once in Sweden}
+Ordinary least squares on \vnum{trainall} training pairs gives $\beta_1=\operatorname{Cov}(D,Y)/\operatorname{Var}(D)$ and $\beta_0=\bar Y-\beta_1\bar D$. With $D$ in dB the resulting rate in \rate{} is
+\[
+ \widehat Y=\beta_0+\beta_1(H-L)=\vnum{intercept}+\vnum{slope}(H-L).
+\]
+This candidate was defined before scoring the new transfer cohorts, after the familiar-link results were known. We highlight it after comparing several baselines. The external exercise remains exploratory. A pooled fit with separate slopes on $H,L$ gave similar errors. The range estimate needs only two coefficients and no site history.
+
+\tabstart{lrrrrl}
+Estimator & Nominal & Connected & Dense MACs & State & Fit procedure\\\midrule
+Range & 2 & 2 & 1 & 0 & Least squares\\
+Pooled & 3 & 3 & 2 & 0 & Least squares\\
+Path-specific & 3 per path & 3 per path & 2 & 0 & Local labels\\
+Reset & \vnum{CEntries} & \vnum{REntries} & \vnum{RProducts} & 0 & Adam, 60 epochs\\
+Carry & \vnum{CEntries} & \vnum{CEntries} & \vnum{CProducts} & 128 & Adam, 60 epochs\\
+\tabend
+\note{Theoretical matrix multiply-accumulates per ten-minute estimate, excluding redundant zero products and elementwise operations. State counts persistent floats per direction. Runtime and energy were not measured.}
+
+\topic{What local calibration adds}
+\tabstart{lrrrrrrr}
+Set & Pairs & Range & Pooled & Centred & 10\% & 50\% & 100\%\\\midrule
+\rows{local}\tabend
+Centred uses prior unlabeled local medians with Swedish slopes. The last columns give RMSE in \rate{} after fitting three parameters per path using increasing fractions of the earlier labeled period. Italy restricts all columns to 21 returning paths with the same channel and metadata in summer 2021. Sweden uses its training dates. On the four familiar paths the fully calibrated fit uses 12 coefficients. Its RMSE differences from Carry and Reset were $\vnum{pathFitC}$ and $\vnum{pathFitR}$ \rate{}. Both joint intervals include zero. Those local slopes cannot be assigned to a new path.
+
+\start{10 \quad DISCUSSION}{Generalization and the Burden of Model Complexity}
+
+\topic{A model can fit a network better than it fits rain}
+Generalization means preserving performance on new observations. On familiar paths, training RMSE favoured Carry over Reset (\vnum{CTraining} versus \vnum{RTraining}). Validation reversed the order (\vnum{CValidation} versus \vnum{RValidation}), and test widened the gap. Just \vnum{halfCount} observations account for half the net excess squared error. One storm contributed \vnum{stormShare}\% and overlaps those observations. Sparse extremes and overfitting are plausible explanations.
+
+Distribution shift occurs when deployment inputs or their relationship to rainfall change. In Switzerland median transmit power was $-8$ dBm, compared with 4--12 dBm across familiar test paths. Both networks predicted substantial rain in dry windows. Italian path lengths reached 25.2 km against 2.87 km in training. Even adding metadata to pooled regression led to severe extrapolation error (\vnum{ITadjusted} \rate{}). Learning shortcuts from link-specific power levels could explain part of this pattern. These comparisons cannot identify the learned mechanism.
+
+\topic{What prior results establish}
+Habi and Messer [2, Tables IV--V] reported Swedish RMSE of 0.432 \rate{} for their one-step model against 0.74 and 0.70 for physical alternatives. They used 2017 observations, 15-minute extrema, gauges within 2 km and an 80/20 split. Training in Sweden and testing in Israel gave 0.77 against 0.31 with local training. Joint training gave 0.31 in Israel and 0.431 in Sweden. Those results support the estimator and the value of diverse training data.
+
+Several components change together in those comparisons. The paper mentions a simpler regression in footnote 1 without enough detail for a paired reconstruction. Neither [1] nor [2] trains an otherwise matched state-removal control. The one-step robustness score of 0.07 in [1, Table 3.9] and [2, Table VII] summarizes symmetric errors across severities affecting both powers. We measure signed changes with only receiver power coarsened. Their comparisons leave the specific contribution of recurrence open.
+
+Other evidence favours sequence models in some settings. Pudashine et al. [7] reported RMSE of 1.11 for a dense network versus 0.71 for a GRU. Jacoby et al. [9] reported normalized error of 0.96 for a GRU and 0.78 for a phased hybrid using ten one-minute attenuation inputs. Different gauges, preprocessing, splits and outputs preclude direct ranking against this experiment.
+
+\topic{Decision}
+History improved class prediction under coarse measurement. The tested GRU did not reliably convert that information into better rate estimates. External validity remains limited to these networks, instruments and seasons. A deployment targeting storm peaks may warrant a different trade-off. Additional model complexity should earn its place through measurable, transferable improvements over well-matched simpler alternatives.
+
+\start{A \quad TECHNICAL APPENDIX}{How to interpret the scores}
+
+For each fit, pool observations equally. With $e=\widehat Y-Y$, compute $\sqrt{\overline{e^2}}$, $\overline{|e|}$ and $\bar e$ for RMSE, MAE and bias. Divide RMSE and bias by positive mean rain for NRMSE and NBIAS. Leave dry ratios undefined. Average the three separately scored starts, never the predictions. Negative outputs remain visible. Relative errors across countries depend strongly on their different rain distributions.
+
+{\setlength{\tabcolsep}{2pt}
+\tabstart{llrrrrrrrr}
+Population & Fit & MAE & Bias & NRMSE & NBIAS & Dry & Wet & Light & Strong\\\midrule
+\rows{errors}\tabend}
+\note{The last four columns give conditional RMSE. Physical errors are in \rate{}. Dry means zero gauge depth. Light and stronger partition wet observations at 2.4 \rate{}.}
+
+\topic{The cost of averaging over dry windows}
+In Italy range regression narrowly improves on the zero predictor (\vnum{ITzero} \rate{}). Moving the gauge convention by one quarter hour erases this lead. Range regression underestimates stronger rain on the unseen Swedish paths even though it wins overall. This matters when missing a peak costs more than a dry false alarm.
+
+\topic{Uncertainty and scope}
+Sample whole weather blocks with replacement 10,000 times, moving every path and fit together. Recompute scores and denominators. Use the 95th percentile of the maximum absolute departure from the estimate within each family. Require at least ten wet blocks (ten blocks for dry-only scores), defined draws and nonzero variation. The two primary steps share a four-contrast Carry onset family and a separate matched memory family. The stress step stands alone. Failure to clear zero leaves an effect unresolved.
+
+For transfer, group wet periods separated by at least six observed dry hours across available references. Missing data alone cannot split events. Linear contrasts jointly cover three regressions against both neural models, combining the two Swedish overlap strata. No global adjustment spans all exploratory families. These bands condition on the trained fits and sites. They cannot sample new networks. One initialization reverses the average neural ordering in each external country.
+
+\start{B \quad TECHNICAL APPENDIX}{Model, controls and verification}
+
+\topic{What was fitted}
+The Swedish study in [2] uses 15-minute extrema and five static inputs. Here standardized ten-minute extrema feed two 64-unit GRU layers. A 16-unit branch embeds three static descriptors. A linear head combines the branches. PyNNcml 0.3.7 applies the internal reset after recurrent projection, unlike the printed ordering in [2, Eq. 5]. We use estimate minus gauge for bias, the reverse of [2, Eq. 27].
+
+The same native training means and scales, starts 11, 29 and 47, gate-wise Xavier initialization and Adam schedule apply throughout. Minimize $(1-0.95\exp(-5Y))e^2$ on average with $Y$ in \rate{}, then select the earliest minimum validation RMSE. The dry weight is 0.05. Training truncates gradients every 24 inputs while preserving forward state. Dynamic weights and biases, metadata branch and head contribute
+\[
+ 3(64)(4+64+2+64+64+2)+16(3+1)+81=\vnum{CEntries}.
+\]
+With zero incoming state, $2(3)(64^2)$ matrix entries have identically zero data gradient. Candidate biases keep the internal gates relevant. Connected parameters give an upper bound on functional dimension. Operation counts exclude nonlinearities and a library kernel may still execute zero products.
+
+\topic{Predictive information and a matched negative control}
+Training class frequencies use half a count per class by direction. Add three pseudo-observations from the parent distribution, first to each current cell and then to each history cell. For true class laws $p_i$ and fitted probabilities $q_i$, index 0 conditions on current inputs $U$ and 1 also on the historical cue $Z$. In bits, the expected improvement for class $A$ is
+\[
+ E\log_2(q_1(A)/q_0(A))=I(A;Z\mid U)+E\,{\rm KL}_2(p_0\Vert q_0)-E\,{\rm KL}_2(p_1\Vert q_1).
+\]
+The two fitting terms can change the sign. For squared loss, the population reduction in optimal risk equals $E[(E[Y\mid U,Z]-E[Y\mid U])^2]$ by orthogonality of the conditional residual. A change in class probabilities need not change that mean.
+
+Exchange cues across different test blocks with identical current extrema and direction. At two hours and 1.2 dB the true cue gained $\vnum{cue}$ bits per ordered pair. On the same pairs, swapping full Carry states exchanges predictions. Averaging both directions gives donor cost $(Y_i-Y_j)(\widehat Y_i-\widehat Y_j)$. The observed cost was $\vnum{state}$ \unit{}. Reset is invariant by construction. Only \vnum{wetFraction}\% had a wet recipient. Resampling weights both ends and excludes same-block pairs.
+
+\start{C \quad SOURCES AND MEASUREMENTS}{Field conditions and references}
+\topic{Interpretation at the receiver}
+For the familiar links, a 1.2 dB rain-only loss corresponds to $(1.2/(k\ell))^{1/\alpha}$, ranging from \vnum{R120Min} to \vnum{R120Max} \rate{} under uniform rain [8]. Within-window dry RSL fluctuations averaged \vnum{sigmaMin}--\vnum{sigmaMax} dB in root mean variance across links. Distance to the nearest bin edge, drift and wet antennas also affect code transitions. The equivalent rate is a physical scale, not a detection threshold.
+
+Swiss observations use the first sample in each 20 s interval on the more complete direction per polarization. The hardware reports received power to one third of a dB displayed to tenths. In Italy we selected the best-covered stable direction per path and two nearby gauges within 3 km, requiring 90\% complete radio windows and 90\% coverage per gauge. Italian radio sampling is one minute. We used closing stamps for gauge depths and tested opening stamps on the same rows. The Italian comparison cannot isolate geography from acquisition effects.
+
+\topic{References}
+{\small
+\source{1}{H. V. Habi. \emph{Rain Detection and Estimation Using Recurrent Neural Network and Commercial Microwave Links}. M.Sc. thesis, Tel Aviv University, 2019. Tables 3.5--3.9 from accessible text, with limited facsimile verification.}
+\source{2}{H. V. Habi and H. Messer. \href{https://doi.org/10.1109/TGRS.2020.3010305}{Recurrent Neural Network for Rain Estimation Using Commercial Microwave Links}. IEEE Transactions on Geoscience and Remote Sensing 59, 3672--3681, 2021.}
+\source{3}{H. V. Habi and contributors. \href{https://pypi.org/project/pynncml/0.3.7/}{PyNNcml 0.3.7}. Python package, one-step neural estimator.}
+\source{4}{J. C. M. Andersson, J. Olsson, R. C. Z. van de Beek and J. Hansryd. \href{https://doi.org/10.5194/essd-14-5411-2022}{OpenMRG: Open data from Microwave links, Radar, and Gauges for rainfall quantification in Gothenburg, Sweden}. Earth System Science Data 14, 5411--5426, 2022.}
+\source{5}{A. Špačková, V. Bareš, M. Fencl, M. Schleiss, J. Jaffrain, A. Berne and J. Rieckermann. \href{https://doi.org/10.5194/essd-13-4219-2021}{A year of attenuation data from a commercial dual-polarized duplex microwave link with concurrent disdrometer, rain gauge, and weather observations}. Earth System Science Data 13, 4219--4240, 2021.}
+\source{6}{E. Covi, G. Roversi and R. Nebuloni. \href{https://doi.org/10.5194/essd-18-9647-2026}{OpenRainER: an open-source dataset for studying the opportunistic sensing of rainfall in Emilia-Romagna, Italy}. Earth System Science Data 18, 9647--9662, 2026.}
+\source{7}{J. Pudashine, A. Guyot, F. Petitjean, V. Pauwels, R. Uijlenhoet, A. Seed, M. Prakash and J. Walker. \href{https://doi.org/10.1029/2019WR026255}{Deep Learning for an Improved Prediction of Rainfall Retrievals From Commercial Microwave Links}. Water Resources Research 56, e2019WR026255, 2020.}
+\source{8}{ITU-R. \href{https://www.itu.int/rec/R-REC-P.838-3-200503-I/en}{Specific attenuation model for rain for use in prediction methods}. Recommendation P.838-3, 2005.}
+\source{9}{D. Jacoby, J. Ostrometzky, G. Zussman and H. Messer. \href{https://doi.org/10.1109/ICASSP55912.2026.11463885}{Rainfall Retrieval from Wireless Links via Hybrid Learning with Dynamic Gating Approach}. IEEE ICASSP, 5971--5975, 2026.}
+}
+{\footnotesize\textbf{Data.} \href{https://doi.org/10.5281/zenodo.7107689}{OpenMRG v1.1} by the authors of [4], H. Andersson and J. Persson (CC BY-SA 4.0). \href{https://doi.org/10.5281/zenodo.4923125}{CoMMon} by Špačková and colleagues including Z. Wang, and \href{https://doi.org/10.5281/zenodo.10610886}{OpenRainER} by Covi and Roversi (CC BY 4.0). Selected, aligned and aggregated here. Tables and figures under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}.\par}
+\end{document}

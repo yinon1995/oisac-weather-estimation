@@ -1,0 +1,27 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,graphicx,booktabs,tabularx,xcolor,fancyhdr,lastpage,microtype}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{142F46}
+\definecolor{accent}{HTML}{126864}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily OISAC \quad / \quad RAINFALL ESTIMATION}
+\fancyhead[R]{\footnotesize\sffamily COMMERCIAL MICROWAVE LINKS}
+\fancyfoot[R]{\footnotesize\sffamily\thepage\enspace / \enspace\pageref{LastPage}}
+\renewcommand\headrulewidth{.3pt}
+\setlength\parindent{0pt}
+\setlength\parskip{5.4pt}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand\arraystretch{1.13}
+\newcommand{\start}[2]{\clearpage{\sffamily\bfseries\small\color{accent}#1\par}
+{\fontsize{18}{21}\selectfont\bfseries #2\par}\nopagebreak}
+\newcommand{\topic}[1]{\par\addvspace{6pt}{\color{accent}\bfseries\large #1\par}\nopagebreak}
+\newcommand{\plate}[3]{\par\addvspace{5pt}\includegraphics[width=\linewidth]{plates/#1.pdf}\par
+{\small\textbf{Figure #2.} #3\par}}
+\newcommand{\rate}{\ensuremath{\mathrm{mm/h}}}
+\newcommand{\unit}{\ensuremath{(\mathrm{mm/h})^2}}
+\newcommand{\q}[1]{\ensuremath{#1}\,dB}
+\newcommand{\note}[1]{\par\addvspace{4pt}{\small\itshape #1\par}}
+\newcommand{\source}[2]{\par\hangindent=8mm\makebox[8mm][l]{\textbf{[#1]}}#2\par}
