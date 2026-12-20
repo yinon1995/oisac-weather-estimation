@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=14pt]{geometry}
+\usepackage{fontspec,amsmath,unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\usepackage{graphicx,booktabs,xcolor,fancyhdr,lastpage,microtype}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{142F46}
+\definecolor{accent}{HTML}{126864}
+\hypersetup{pdftitle={Received power resolution and temporal memory in rainfall estimation},
+ pdfsubject={Integrated Communication and Sensing for Weather Estimation via Wireless Communication Networks},
+ pdfauthor={Faculty of Engineering}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize OISAC \enspace / \enspace Weather Estimation}
+\fancyhead[R]{\footnotesize 03 — Experimental Results}
+\fancyfoot[L]{\footnotesize Tel Aviv University \enspace / \enspace Faculty of Engineering}
+\fancyfoot[R]{\footnotesize\thepage\enspace / \enspace\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\large\bfseries\color{accent}#1\par}\nopagebreak}
+\newcommand{\plate}[3]{\par\addvspace{5pt}\includegraphics[width=\linewidth]{results/gate02/#1.pdf}\par
+{\small\textbf{Figure #2.} #3\par}}
+\newcommand{\rate}{\ensuremath{\mathrm{mm/h}}}
+\newcommand{\refitem}[2]{\par\hangindent=7mm\makebox[7mm][l]{[#1]}#2\par}
+\begin{document}
+\color{ink}
+{\fontsize{20}{24}\selectfont\bfseries Received power resolution and temporal\\memory in rainfall estimation\par}
+Does recurrent memory help a microwave link estimate rainfall when coarser power reports hide small fades?
+We measure how much each estimator's error changes relative to its native reference. Retraining separates the effect of adapting to a new grid from the cost of deploying the original weights unchanged.
+
+\topic{One test period, four microwave paths}
+OpenMRG [1] records Gothenburg in June--August 2015. We selected directions 527, 529, 569 and 651 by geometry and training coverage. Each ten-minute input contains extrema of 60 received and transmitted power pairs, sampled every ten seconds. The target is six times the mean depth in millimetres from the two city gauges within 3 km of the segment. Three paths share a gauge pair.
+
+Six dry hours separate weather blocks. Chronological cuts on 26 July at 17:50 and 13 August at 09:30 UTC left 32,070 training and 10,014 validation pairs. The test period retained 10,648 of 10,716 direction--time pairs after 68 radio gaps. All retained pairs had complete gauges. Of 25 blocks, 11 contributed rain.
+
+\topic{A controlled change to the receiver reports}
+We adapt the one-step estimator of Habi and Messer [3]. Two 64-unit GRU layers feed a linear rainfall head alongside a 16-unit branch for frequency, length and polarization. Carry keeps state between inputs. Reset clears both layers every ten minutes in training and inference. Radio gaps and split boundaries clear both modes.
+
+Native reports already have finite precision, including 0.3 and 0.4 dB spacings.
+We replaced each received sample by its bin midpoint before extracting extrema.
+Left-closed bins of width \(q\) start at \(-0.15+jq\) dBm for integer \(j\).
+The added grids nest. Transmit power, masks, times and targets stay fixed.
+
+Each fit used native training scales, weighted squared error and 60 Adam epochs. We paired initial weights for starts 11, 29 and 47 and selected the earliest validation RMSE minimum on each training grid. We computed each score separately for each start on the same test keys. This preserves variation between fitted models.
+
+\plate{sensitivity}{1}{Absolute test errors and paired changes. Squares retain native weights and circles retrain. Whiskers show 95\% storm bands for changes across both widths, jointly over F and M for carry and separately by fit type for reset. The shaded 2.4 dB stress case is outside the primary search.}
+\clearpage
+
+\topic{KPI 04 \enspace Fixed weights and the first supported loss}
+\textbf{Neither primary step established degradation.} At 0.6 and 1.2 dB the carry changes in NRMSE were \(-0.046\) and \(+0.134\), with joint 95\% intervals \([-0.503,0.411]\) and \([-0.323,0.592]\). Both include zero. Moving the bin origin by \(+0.30\) dB changed the point estimates to \(+0.001\) and \(+0.065\). The small apparent improvement at 0.6 dB is sensitive to the grid.
+
+\textbf{Table 1.} All-weather test scores, averaged over starts. N uses the original reports. F and M denote fixed and matched weights. Bias is estimate minus gauge. RMSE and bias use \rate. Dividing by mean gauge rain (\(0.1671\) \rate) gives NRMSE and NBIAS. \(\Delta\) subtracts the same mode's native NRMSE. Gain subtracts M from F. Values are rounded after subtraction.
+
+{\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcrrrrrr@{}}
+\toprule
+Mode & dB & Fit & RMSE & Bias & NRMSE & NBIAS & \(\Delta\) & Gain\\
+\midrule
+\csname @@input\endcsname results/gate02/table.tex
+\bottomrule
+\end{tabular*}\par}
+
+\topic{KPI 05 \enspace Adaptation and residual loss}
+Retraining at 1.2 dB reduced NRMSE by \(0.029\) for carry and \(0.019\) for reset.
+Residual changes were \(+0.105\) and \(+0.089\). Both modes showed negative gains at 0.6 dB.
+None of these gains excluded zero. Carry's residual intervals were \([-0.491,0.423]\) and \([-0.352,0.562]\), so retraining also yielded no supported onset. Carry's 0.6 dB residual switched sign across starts. Fit variability and regularization remain possible explanations for small improvements.
+
+\topic{What the intervals measure}
+We resampled whole weather blocks 10,000 times across all paths and fits, retaining dry margins. The 95th percentile of the maximum absolute deviation from the observed change gave a common radius across both widths and both carry training conditions.
+
+In physical units, fixed carry RMSE rose by \(0.0225\) \rate\ at 1.2 dB (exploratory band \(0.0064\) to \(0.0385\)). Dry intervals dominate many resamples. Recomputing the mean rain in each draw amplifies normalized uncertainty. The registered onset uses NRMSE.
+
+\topic{Placing the scores in context}
+Habi [2, Table 3.9] and Habi and Messer [3, Table VII] give one-step robustness error 0.07, a symmetric summary across severities affecting both powers. Their Swedish 2017 validation RMSE of 0.432 \rate\ used 15-minute extrema, gauges under 2 km and an 80/20 split. Our signed RSL-only changes address a different quantity. Equation 27 of [3] reverses our bias sign.
+
+Jacoby et al. [4] report GRU NRMSE 0.96 and NBIAS \(-0.50\) on OpenMRG. They also average gauges within 3 km but use ten one-minute attenuation inputs and a 70/15/15 split. Different samples, preprocessing and rain prevalence preclude ranking the methods.
+
+\clearpage
+
+\topic{KPI 06 \enspace Does temporal memory reduce the loss?}
+Subtract the carry change from the reset change, using each model's own native comparator.
+Positive interaction favors carry in relative terms. At 0.6 dB, retrained carry improved slightly while reset worsened. At 1.2 dB both worsened and carry lost more. Reset had lower pooled RMSE at each step.
+
+\plate{interaction}{2}{Matched and fixed interactions in NRMSE. Each panel has its own scale.
+Whiskers span 95\% bands across primary steps within each contrast. The stress step (*) stands alone. Stronger rain had insufficient blocks for intervals.}
+
+Matched interactions were \(+0.054\) \([-0.234,0.341]\) and \(-0.016\) \([-0.304,0.271]\) in ascending step order. Only the first changed sign across starts. Fixed-weight interactions were \(+0.028\) and \(-0.027\). Mitigation remains unresolved throughout, including the matched stress case \((+0.182)\).
+
+\topic{KPI 06.2 \enspace Variation within one bin}
+We isolated wet intervals with constant transmit power and varying received power inside a single bin. Dry controls matched direction, transmit power and bin without reuse. Unmatched wet cases still counted.
+
+At 1.2 dB, 110 wet intervals across nine blocks gave a matched interaction of \(-0.015\). Among 68 dry controls, carry and reset predictions were positive in 93\% and 94\% of cases across starts. Gauge mismatch, wet antennas and fading can all mimic persistence. This sparse comparison cannot establish recovery of lost detail.
+
+Only 23 wet cases at 0.6 dB and 259 at 2.4 dB qualified, spanning eight and nine blocks. Their matched interactions were \(-0.020\) and \(+0.008\). Omitting a single block could reverse the sign at every width. The subsets change with the grid.
+
+\topic{KPI 07 \enspace Rainfall intensity and dry errors}
+The 458 light pairs (\(0<y\le2.4\) \rate) came from 11 blocks. At 1.2 dB, matched reset NRMSE increased by \(0.031\) (exploratory band \(0.001\) to \(0.061\)). Carry increased by \(0.003\). The interaction was \(+0.028\) with a band spanning zero. Evidence for loss in one mode alone cannot establish a difference between modes.
+
+The 231 stronger pairs came from six blocks, below the ten-block minimum. Their matched interaction at 1.2 dB was \(-0.024\). Omitting one block at a time gave \(-0.029\) to \(-0.005\). Light minus stronger was \(+0.051\) in NRMSE or \(+0.161\) \rate\ in RMSE. These differences remain descriptive.
+
+For 9,959 dry pairs, matched RMSE at 1.2 dB fell from \(0.313\) to \(0.300\) \rate\ for carry and rose from \(0.215\) to \(0.227\) \rate\ for reset. Dry normalization is undefined. In squared error, the positive interaction during the first dry hour partly offset losses inside storms.
+
+\clearpage
+
+\topic{A missed onset on direction 569}
+\plate{trace}{3}{Of 68 matched cases with complete neighbors, the highlighted interval was closest to the median within-bin wet rate at 1.2 dB. Ties favored earlier time, then lower direction ID. Bars show the gauge mean. Lines below show retrained predictions averaged over starts.}
+
+At 21:30 UTC the gauges read 0 and 1.2 \rate. With transmit power fixed at 7 dBm, the received range \(-45.7\) to \(-45.1\) dBm collapsed to \(-45.15\) dBm, identical to the preceding matched dry input. Reset repeated \(0.080\) \rate. Carry moved from \(0.090\) to \(-0.126\) \rate, missing the onset. On this 1.64 km, 29.21 GHz path, uniform rain at the gauge mean implies about 0.22 dB attenuation [5]. Dry fluctuations had RMS 0.15 dB. The 1.2 dB equivalent of 3.78 \rate\ describes scale only.
+
+\topic{What the observations support}
+On 27 August at 01:40 UTC on the same path, both gauges reported 22.8 \rate.
+At 1.2 dB all six matched predictions were below 11 \rate. Even the largest native estimate was only 11.6 \rate. The observed 26.7 dB range spanned many bins. Coarsening alone cannot explain the miss. A link averages a path, the gauges sample points and the estimator compresses ten minutes into extrema.
+
+This controlled study on selected OpenMRG paths established neither a primary onset nor a memory benefit against quantization. Generalization to unseen networks, climates, hardware and geographical regions requires independent external validation.
+\topic{References}
+{\small
+\refitem{1}{J. C. M. Andersson, J. Olsson, C. Z. van de Beek, J. Hansryd, H. Andersson and J. Persson.
+\href{https://doi.org/10.5281/zenodo.7107689}{OpenMRG, v1.1}. Zenodo, 2022. DOI 10.5281/zenodo.7107689.
+Alignment, averaging, binning and derived results under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}.}
+\refitem{2}{H. V. Habi. \textit{Rain Detection and Estimation Using Recurrent Neural Network and Commercial Microwave Links}. M.Sc. thesis, Tel Aviv University, 2019. Tables 3.5 and 3.9.}
+\refitem{3}{H. V. Habi and H. Messer. \href{https://doi.org/10.1109/TGRS.2020.3010305}{Recurrent Neural Network for Rain Estimation Using Commercial Microwave Links}. \textit{IEEE Trans. Geosci. Remote Sens.}, 59(5), 3672--3681, 2021. DOI 10.1109/TGRS.2020.3010305.}
+\refitem{4}{D. Jacoby, J. Ostrometzky, G. Zussman and H. Messer. \textit{Rainfall Retrieval from Wireless Links via Hybrid Learning with Dynamic Gating Approach}. ICASSP 2026 manuscript, Secs. 3.1--3.2 and Table 1.}
+\refitem{5}{International Telecommunication Union. \href{https://www.itu.int/rec/R-REC-P.838-3-200503-I/en}{Recommendation ITU-R P.838-3, Specific attenuation model for rain for use in prediction methods}. 2005, Tables 1--5.}}
+\end{document}

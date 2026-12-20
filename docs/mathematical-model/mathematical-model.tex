@@ -1270,7 +1270,8 @@ For \(K_q=|\mathcal Q|\) primary steps, each state policy needs one
 native fit and \(K_q\) adapted fits. Each native fit supplies \(1+K_q\)
 scores and the adapted fits supply another \(K_q\). Thus two steps and
 three starts imply 18 fits and 30 scored sequences of predictions across
-the two policies. Subgroup comparisons use those same predictions.
+the two policies. The secondary 2.4 dB step and fixed-weight phase check
+bring the totals to 24 fits and 60 prediction streams.
 
 The comparison is paired through the initial weights, observations, input
 order, scaling, loss, training budget and validation rule. A missing fit
@@ -1810,8 +1811,8 @@ levels is impossible for the indistinguishable records on \pageof{limits}.
 A useful estimate of rainfall can nevertheless survive that loss.
 
 \sheet{Synthesis}{register}{Parameter register}
-Status \textbf{D} means set by the Project Definition. \textbf{P} means proposed
-here for review before test scoring. Observed values come from training data.
+Status \textbf{D} means set by the Project Definition. \textbf{P} marks protocol
+choices fixed before test scoring. Observed values come from training data.
 \par\smallskip
 {\footnotesize\renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{47mm}Y>{\raggedright\arraybackslash}p{19mm}c@{}}
@@ -1827,7 +1828,7 @@ Storm separation, cuts & 6 dry hours; cuts nearest 60\% and 80\% of elapsed time
 Cohort & Up to four paths, one direction each, ranked on training data & \pageof{split} & P\\
 \multicolumn{4}{@{}l}{\textit{Measurement grid}}\\
 Native reports & RSL gaps include 0.3 and 0.4 dB. TSL fits integer dBm & \src{5}, \pageof{grid} & observed\\
-Steps & 0.6 and 1.2 dB; 2.4 dB optional & \eqref{eq:quant} & D\\
+Steps & 0.6 and 1.2 dB; 2.4 dB secondary & \eqref{eq:quant} & D\\
 Origin & \(\omega_0=-0.15\,\dbm\), shift \(0\) or \(+0.3\,\db\) & \pageof{grid} & P\\
 Intervention & RSL only, before any feature & \pageof{grid} & D\\
 \multicolumn{4}{@{}l}{\textit{Estimator and training}}\\
@@ -1849,9 +1850,9 @@ Light rain & \(0<y\le2.4\,\rate\) & \eqref{eq:classes} & P\\
 Regimes & Onset, interior, one-hour recession, steady dry & \eqref{eq:regimes} & P\\
 \bottomrule
 \end{tabularx}}
-\para{Still open}Approval of the revised proposal, agreement to call the
-study an adaptation of \src{1}, the added bin origin and inclusion of 2.4 dB
-remain to be settled before any test score.
+\para{Scope}The revised proposal was approved on 17 December 2026.
+The estimator adapts \src{1}. The shifted grid tests sensitivity with
+native weights only. The primary search excludes the stress case.
 
 \sheet{Synthesis}{procedure}{The procedure in eleven steps}
 {\small
@@ -1887,7 +1888,7 @@ failure traces (\pageof{dry}) and every deviation in the crosswalk
 \end{enumerate}}
 Gauge data define availability, storm boundaries and counts across splits.
 Only training pairs determine selection of directions and scaling. Validation
-scores select weights. Test predictions await approval of the comparison plan.
+scores select weights. The comparison protocol precedes test scoring.
 
 \sheet{Sources}{references}{References}
 \newcommand{\sourceitem}[2]{\par\addvspace{6pt}\hangindent=8mm

@@ -1,8 +1,8 @@
 # Integrated Communication and Sensing for Weather Estimation via Wireless Communication Networks
 
-*Impact of Received Signal Power Quantization and Temporal Memory on Rainfall Estimation Using Commercial Microwave Links* (provisional)
+*Impact of Received Signal Power Quantization and Temporal Memory on Rainfall Estimation Using Commercial Microwave Links*
 
-This Tel Aviv University course project evaluates a recurrent estimator of rainfall from commercial microwave links. Gate 01 covers native-resolution training, validation and independent verification. Data, checkpoints and reports are local.
+This Tel Aviv University course project evaluates a recurrent estimator of rainfall from commercial microwave links. Gate 01 covers native-resolution training, validation and independent verification. Gate 02 tests added quantization, retraining and temporal memory. Data, checkpoints and generated reports are local.
 
 ## Environment
 
@@ -38,7 +38,7 @@ echo '4e074968619f633b3fc5e5206c929e1ea38fbe02300765d781b1441ff961497a  data/raw
 python -m oisac.data
 ```
 
-`data/processed/gate01` contains the source geometry, ranking, training grid diagnostics, gauge outages, interval masks, complete record lengths, common calendar, class counts and the train/validation table. The test partition has coverage counts and time keys only. No test inference path is included.
+`data/processed/gate01` contains the source geometry, ranking, training grid diagnostics, gauge outages, interval masks, complete record lengths, common calendar, class counts and the train/validation table. The test partition has coverage counts and time keys only. Test inference is separate in Gate 02.
 
 ### 2. Fit the paired native references
 
@@ -74,7 +74,34 @@ Open `results/gate01/gate-01.html`. The report uses saved files only. It include
 - Complete power history survives missing labels. Radio gaps reset both layers. A shared dry separation of six hours defines the weather calendar. When unknowns divide the gap between wet intervals, the longest qualifying dry run sets one cut, breaking ties early. The two chronological split boundaries minimize displacement from 60% and 80% of elapsed time. Ranking uses only geometry, metadata and training coverage.
 - Each of up to four directions occupies its own lane. Equal-length pieces are grouped for a forward pass and contribute to one pooled update, avoiding padded states. The gradient spans at most 24 steps and carry values survive detachment. Reset uses independent length-one sequences. Both use identical training-only scales, gate-wise Xavier weights, zero biases, Adam and 60 epochs. Selection is by earliest minimum validation RMSE. Predictions remain unclipped.
 - Absolute tolerances are 1e−12 for depth reconstruction and independent score sums, well below gauge precision and above float64 rounding at this scale. The scalar sequence allows eight float32 epsilons. The short dense forward comparison uses absolute and relative tolerances of 5e−5 to cover rounding in multiple dot products of up to 80 terms and three time steps. Exact codes, keys, reset controls and deterministic replays are checked separately.
-- The native RSL hook is the identity before feature construction. The measured grid requires review before coarsening. The controls, paired sample set, selectors, metrics and unscored test partition must remain fixed for any approved extension. No degraded-resolution experiment is included.
+- The native RSL hook is the identity before feature construction. Observed reporting gaps include both 0.3 and 0.4 dB. The added bins operate on recorded powers without assuming a uniform native transfer function.
+
+## Gate 02 on the paired held-out measurements
+
+The revised proposal was approved on 17 December 2026. The [comparison protocol](docs/results/protocol.md) separates the assignment, instructor guidance, approved extension and engineering controls. Its commit `8319143d17b1aee21e813a938be308ffbacb1e6a` precedes test predictions. The test set is now used. Reproduction must keep the settings fixed.
+
+Start after the Gate 01 checks, with the archive, calendar and native fits in place. The reference run used Linux x86-64, Python 3.12.3, PyNNcml 0.3.7, PyTorch 2.15.0, NumPy 2.5.5, pandas 3.1.2 and Matplotlib 3.11.2. Use the lockfile for the full environment. Each fit uses one CPU thread. Adjust the number of concurrent processes for available memory. A completed fit is reused and checked. Preserve any incomplete directory separately before restarting its fit.
+
+```sh
+set -eu
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m oisac.resolution
+python -m oisac.matched --workers 10
+python -m oisac.heldout
+python -m oisac.contrasts
+python -m oisac.physical
+python -m oisac.verify
+python -m oisac.figures
+python -m oisac.evidence
+latexmk -norc -lualatex -halt-on-error -interaction=nonstopmode -outdir=build docs/results/results.tex
+```
+
+1. The input check reconstructs the calendar, masks and native pair table. Only received power changes, before extrema. Half-open bins start on the −0.15 dBm grid. The +0.15 dBm origin checks sensitivity with native weights. File widths 60, 120 and 240 are hundredths of a dB. Only the first two enter the onset search.
+2. The same three starts and native training scales apply throughout. The checkpoint check requires exact hashes, identical keys, minimum validation RMSE and repeatability at native and 1.2 dB for seed 11. It precedes inference on the 60 streams. C/R denote carry/reset, N native, F fixed, M matched retraining and S shifted fixed.
+3. Preserve full histories through scoring. Pair errors across all conditions before analysis. Bootstrap 25 whole blocks 10,000 times with PCG64 seed 20261217, including dry margins. The registered families, support rule and matching algorithm are in the protocol. There is no hyperparameter search on the test data.
+4. Independent verification checks HDF5 and gauge CSV records, bin edges, state boundaries, every score and contrast, and the primary bands. The verification file binds the numerical tables to their hashes. Rebuild the evidence and figures after reproducing the numbers. The results manuscript reports the original locked run. Check any numerical differences before reusing its interpretation.
+
+Read `build/results.pdf` and `results/gate02/engineering.html`. Keep the latter with its CSV files. All derived data, figures, models and generated reports remain local. The LaTeX results source needs the generated vector figures and score table. The two earlier documents are independent.
 
 ## Documents
 
@@ -87,7 +114,7 @@ latexmk -norc -lualatex -halt-on-error -interaction=nonstopmode -outdir=build do
 
 The optional English logo comes from the [TAU graphics office](https://finance.tau.ac.il/graphics/gellery-TAU_logo_download_2493_2811). Save the [English PDF](https://finance.tau.ac.il/sites/finance.tau.ac.il/files/media_server/graphic-design/TAU%20NEW%20LOGO/Eng_BW.pdf) locally as `docs/tau-english.pdf`. The documents also compile without the logo.
 
-PDFs appear under `build/`. Each source supports numbered equations, figures, tables and IEEE-style BibTeX references.
+PDFs appear under `build/`. The results document uses a compact reference list.
 
 ## Sources and scope
 
@@ -96,4 +123,4 @@ PDFs appear under `build/`. Each source supports numbered equations, figures, ta
 
 Git ignores new paths by default. Extend the allowlist deliberately when adding reviewed sources.
 
-OpenAI Codex assisted with source review, mathematical exposition, implementation, tests, execution and reporting. Automated verification is documented above. Independent review by the author remains pending.
+OpenAI Codex assisted with source review, mathematical exposition, implementation, data processing, tests, execution, statistical analysis, visualization and report writing. Automated verification is documented above. The author's personal review is pending. Before submission, independently inspect the implementation, explain the memory contrast and its uncertainty, check the reported figures against the saved scores and confirm citations, licensing and AI disclosure.

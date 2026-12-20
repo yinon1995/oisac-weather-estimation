@@ -120,11 +120,13 @@ def infer(model, policy, frame):
     return predictions
 
 
-def fit(policy, seed, out):
+def fit(policy, seed, out, *, input_path=INPUT, native_scales=None):
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    train, val, scales = split_data(pd.read_csv(INPUT, float_precision="round_trip"))
+    train, val, scales = split_data(pd.read_csv(input_path, float_precision="round_trip"))
+    if native_scales is not None:
+        scales = native_scales
     plan = list(schedule(train))
     model = estimator(seed, scales)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001, foreach=False)
@@ -160,7 +162,7 @@ def fit(policy, seed, out):
         policy=policy,
         epochs=EPOCHS,
         selected=chosen,
-        input_sha256=digest(INPUT),
+        input_sha256=digest(input_path),
         scales=[s.tolist() for s in scales],
         torch=torch.__version__,
         device="cpu",

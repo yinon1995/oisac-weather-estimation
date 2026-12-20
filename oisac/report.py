@@ -353,14 +353,14 @@ respectively. A gauge mean approximates path rainfall and can miss a localized s
 adjacent observed levels. The last column is the largest training distance from the
 nominal 0.3 dB lattice after fitting its phase. The deviations exceed float encoding
 error. A 1 dB transmit grid is compatible with the observations, but three transmitters
-are constant. Native values were preserved. Exact nested coarsening remains unresolved.
+are constant. Native values were preserved. The added grids nest in each other. Hardware thresholds remain unknown.
 :::
 
 **KPI 01.2 · Isolation.** A shared calendar separates storms after six complete
 dry hours. The chosen boundaries are 26 July at 17:50 and 13 August at 09:30 UTC.
 Time supports are disjoint, including the gauge closing minute. The three pairwise intersections each contain zero shared storms,
-radio slots and gauge increments. Counts below use coverage and gauge labels only. No test features were exported
-for inference, and no test prediction or score was produced.
+radio slots and gauge increments. Counts below use coverage and gauge labels only. Gate 01 exported no test features
+for inference. Test predictions and scores belong to Gate 02.
 
 {support}
 
@@ -427,9 +427,9 @@ these figures. Published numbers provide context only. Figures 3–4 of the pape
 classes. Equation 27 takes gauge minus estimate. On identical pairs its NBIAS is
 the negative of the project NBIAS. RMSE and NRMSE keep the same sign and magnitude.
 The paper's Table VII quantization robustness error of 0.07 summarizes changes
-to both powers across severities. Our proposed comparison isolates RSL and
-measures the interaction with recurrent history. Agreement on the adaptation
-and extension is pending.
+to both powers across severities. The Gate 02 comparison isolates RSL and
+measures the interaction with recurrent history. The revised proposal was
+approved on 17 December 2026.
 
 ### Scope and provenance
 
@@ -439,7 +439,7 @@ Shorter runs are grouped by length within the same update. This gives the valid
 positions the same loss weights as masking padded tails and avoids extra state steps.
 Starts 11, 29 and 47 share their initialization across modes. CPU float32 fitting,
 float64 scoring. The comparison plan fixes paired keys, scales, starts, loss, budget,
-validation rule and storm blocks. Any later grid choice and extension require separate review.
+validation rule and storm blocks. The Gate 02 protocol records the additional grids.
 
 Data adapted from J. C. M. Andersson, J. Olsson, C. Z. van de Beek, J. Hansryd, H. Andersson and J. Persson,
 [OpenMRG v1.1](https://doi.org/10.5281/zenodo.7107689),

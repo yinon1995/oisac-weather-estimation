@@ -31,3 +31,14 @@
 !/docs/results/
 !/docs/results/protocol.md
 !/docs/results/results.tex
+
+# Paired experiments and verification. Derived materials stay local.
+!/oisac/resolution.py
+!/oisac/matched.py
+!/oisac/heldout.py
+!/oisac/contrasts.py
+!/oisac/physical.py
+!/oisac/verify.py
+!/oisac/figures.py
+!/oisac/evidence.py
+!/tests/test_gate02.py
