@@ -11,3 +11,18 @@
 !/docs/project-definition/project-definition.tex
 !/docs/mathematical-model/
 !/docs/mathematical-model/mathematical-model.tex
+
+# Local academic materials must stay out of version control.
+/sources/
+
+# Native scientific sources only. Data, weights and outputs stay local.
+!/oisac/
+!/oisac/data.py
+!/oisac/model.py
+!/oisac/train.py
+!/oisac/checks.py
+!/oisac/report.py
+!/tests/test_gate01.py
+!/tests/test_data.py
+!/tests/test_training.py
+!/tests/test_checks.py

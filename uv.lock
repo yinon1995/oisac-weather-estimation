@@ -685,6 +685,7 @@ dependencies = [
     { name = "setuptools", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "torch", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "torchvision", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "utm", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "xarray", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
 
@@ -706,6 +707,7 @@ requires-dist = [
     { name = "setuptools", specifier = "<82" },
     { name = "torch", specifier = ">=2.8,<3" },
     { name = "torchvision" },
+    { name = "utm" },
     { name = "xarray" },
 ]
 

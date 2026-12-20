@@ -8,7 +8,7 @@ dependencies = [
     "torch>=2.8,<3",
     "torchvision",
     "numpy", "scipy", "pandas", "matplotlib",
-    "xarray", "netcdf4", "h5py",
+    "xarray", "netcdf4", "h5py", "utm",
 ]
 
 [dependency-groups]

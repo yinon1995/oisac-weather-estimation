@@ -2,7 +2,7 @@
 
 *Impact of Received Signal Power Quantization and Temporal Memory on Rainfall Estimation Using Commercial Microwave Links* (provisional)
 
-This repository contains the development environment and two title pages for a Tel Aviv University engineering course project. The checks use temporary files and synthetic infrastructure inputs only. No data, model weights, experiments or results are included.
+This Tel Aviv University course project evaluates a recurrent estimator of rainfall from commercial microwave links. Gate 01 covers native-resolution training, validation and independent verification. Data, checkpoints and reports are local.
 
 ## Environment
 
@@ -17,14 +17,75 @@ python -m pytest -q
 
 Select the virtual environment as the Python kernel in a notebook client. The GPU check skips when CUDA is unavailable. For a required GPU check run `REQUIRE_CUDA=1 python -m pytest -q -s`. The locked PyTorch build requires a compatible NVIDIA host driver for CUDA acceleration.
 
+## Gate 01 on native OpenMRG readings
+
+Use the locked environment above. Training runs on one CPU thread per fit with deterministic PyTorch operations. The GPU smoke check is independent. Run these commands from a fresh working copy. Preparation and fitting refuse to overwrite existing result directories. Keep a completed run together with its processed inputs before making a new run.
+
+### 1. Acquire and validate
+
+The [Zenodo revision](https://doi.org/10.5281/zenodo.7107689) is 317,994,487 bytes. Allow about 5 GiB for it and the extracted NetCDF file. The published MD5 is `4e4cdf6ced4d45a084c348f245b8d690`. The independent SHA-256 check below also runs inside the reader. The loader verifies the extracted radio file before reading any observations.
+
+```sh
+set -eu
+mkdir -p data/raw
+if [ ! -f data/raw/OpenMRG.zip ]; then
+  curl -fLsS --retry 3 https://zenodo.org/api/records/7107689 -o data/raw/zenodo-7107689.json
+  curl -fLsS --retry 3 https://zenodo.org/records/7107689/files/OpenMRG.zip -o data/raw/OpenMRG.zip.part
+  echo '4e4cdf6ced4d45a084c348f245b8d690  data/raw/OpenMRG.zip.part' | md5sum -c -
+  mv -n data/raw/OpenMRG.zip.part data/raw/OpenMRG.zip
+fi
+echo '4e074968619f633b3fc5e5206c929e1ea38fbe02300765d781b1441ff961497a  data/raw/OpenMRG.zip' | sha256sum -c -
+python -m oisac.data
+```
+
+`data/processed/gate01` contains the source geometry, ranking, training grid diagnostics, gauge outages, interval masks, complete record lengths, common calendar, class counts and the train/validation table. The test partition has coverage counts and time keys only. No test inference path is included.
+
+### 2. Fit the paired native references
+
+```sh
+set -eu
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for mode in carry reset; do
+  for seed in 11 29 47; do
+    python -m oisac.train "$mode" "$seed"
+  done
+  python -m oisac.train "$mode" 11 --repeat
+done
+python -m oisac.checks
+```
+
+The output folder is `results/gate01`. Each fit keeps initial and selected weights, epoch history, unrounded validation predictions, source keys, scales, hashes and selection settings. A missing target stays blank and is never scored. The independent checker reads raw CSV and HDF5, compares a scalar GRU example and a separate double-precision expansion, reloads every selected checkpoint and verifies the repeated starts. It writes `overlap.csv`, `alignment.csv`, `controlled.csv`, `replay.csv`, `network.csv`, per-fit `boundaries.csv` and finally `scores.csv`. Replays require identical histories, prediction and checkpoint files on the locked execution path. No limit is inferred from the difference between distinct starts.
+
+### 3. Render the local engineering report
+
+With Quarto 1.9 available, run
+
+```sh
+python -m oisac.report
+quarto render results/gate01/gate-01.qmd --to html
+```
+
+Open `results/gate01/gate-01.html`. The report uses saved files only. It includes separate learning curves, peak-centered validation traces, dry and wet bias contributions and the comparison with published work. Numerical data and figures are local derivatives of OpenMRG and subject to CC BY-SA 4.0. The software and results have different distribution scopes.
+
+### Reference and experimental choices
+
+- The upstream [source inspected](https://github.com/haihabi/PyNNcml/tree/eb8e2e1152af500978bcaf33d2435fd371544ae3) and the PyPI wheel both say 0.3.7. Their code differs. Upstream uses DNNType and a reorganized backbone. Its data-driven tutorial uses a two-step estimator, RAdam and a wet/dry task. The locked wheel supplies the original one-step constructor, tensor normalization, two GRU layers, metadata branch, linear head and an independent RMSE check. The bundled pretrained five-field estimator is exercised only for numerical fidelity. This is an adaptation of the [2021 one-step network](https://doi.org/10.1109/TGRS.2020.3010305), Fig. 1. Both policies use the library GRU with reset after recurrent mixing. The printed Eq. 5 applies reset before mixing. The Mathematical Model also compares initialization, loss scaling and the training protocol. Project bias is estimate minus gauge, the reverse of Eq. 27.
+- The standard loader smooths gauge depth and fills gaps. Its extrema tensor puts maxima before minima. Here raw readings are combined by direction into four extrema in the paper's Eq. 8 order every ten minutes. City gauge depths are summed over the preceding ten minutes, averaged over all stations within 3 km of the segment and converted to mm/h. Two or more gauges are required. Metric geometry uses forced UTM 33N. Suspected silent days use the independent daily gauge screen described in the report.
+- Complete power history survives missing labels. Radio gaps reset both layers. A shared dry separation of six hours defines the weather calendar. When unknowns divide the gap between wet intervals, the longest qualifying dry run sets one cut, breaking ties early. The two chronological split boundaries minimize displacement from 60% and 80% of elapsed time. Ranking uses only geometry, metadata and training coverage.
+- Each of up to four directions occupies its own lane. Equal-length pieces are grouped for a forward pass and contribute to one pooled update, avoiding padded states. The gradient spans at most 24 steps and carry values survive detachment. Reset uses independent length-one sequences. Both use identical training-only scales, gate-wise Xavier weights, zero biases, Adam and 60 epochs. Selection is by earliest minimum validation RMSE. Predictions remain unclipped.
+- Absolute tolerances are 1e−12 for depth reconstruction and independent score sums, well below gauge precision and above float64 rounding at this scale. The scalar sequence allows eight float32 epsilons. The short dense forward comparison uses absolute and relative tolerances of 5e−5 to cover rounding in multiple dot products of up to 80 terms and three time steps. Exact codes, keys, reset controls and deterministic replays are checked separately.
+- The native RSL hook is the identity before feature construction. The measured grid requires review before coarsening. The controls, paired sample set, selectors, metrics and unscored test partition must remain fixed for any approved extension. No degraded-resolution experiment is included.
+
 ## Documents
 
-With TeX Live, latexmk, LuaLaTeX, TeX Gyre Termes and its math fonts installed, run either command independently from the repository root.
+With TeX Live, latexmk, LuaLaTeX, Latin Modern Roman and Latin Modern Math installed, run either command independently from the repository root.
 
 ```sh
 latexmk -norc -lualatex -halt-on-error -interaction=nonstopmode -outdir=build docs/project-definition/project-definition.tex
 latexmk -norc -lualatex -halt-on-error -interaction=nonstopmode -outdir=build docs/mathematical-model/mathematical-model.tex
 ```
+
+The optional English logo comes from the [TAU graphics office](https://finance.tau.ac.il/graphics/gellery-TAU_logo_download_2493_2811). Save the [English PDF](https://finance.tau.ac.il/sites/finance.tau.ac.il/files/media_server/graphic-design/TAU%20NEW%20LOGO/Eng_BW.pdf) locally as `docs/tau-english.pdf`. The documents also compile without the logo.
 
 PDFs appear under `build/`. Each source supports numbered equations, figures, tables and IEEE-style BibTeX references.
 
@@ -35,4 +96,4 @@ PDFs appear under `build/`. Each source supports numbered equations, figures, ta
 
 Git ignores new paths by default. Extend the allowlist deliberately when adding reviewed sources.
 
-OpenAI Codex assisted with environment setup, smoke checks and document formatting. No scientific implementation or validation has taken place.
+OpenAI Codex assisted with source review, mathematical exposition, implementation, tests, execution and reporting. Automated verification is documented above. Independent review by the author remains pending.
