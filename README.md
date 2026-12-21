@@ -134,6 +134,6 @@ The study aligns and aggregates these measurements. Derived tables and figures u
 
 ## AI assistance
 
-Multiple OpenAI GPT models, accessed through ChatGPT and Codex, assisted with literature review, mathematical analysis, implementation, data preparation, experimental evaluation, testing, visualization and manuscript preparation. Anthropic Claude models assisted with independent scientific review, diagnostic analysis and baseline comparisons.
+Multiple OpenAI GPT models, accessed through ChatGPT and Codex, assisted with this task
 
 Automated checks cover alignment, recurrent states, scores and resampling. The author's personal verification and academic sign-off are pending.
