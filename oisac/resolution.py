@@ -160,7 +160,7 @@ def prepare():
         ]
     }
     (OUT / "inputs.json").write_text(json.dumps(manifest, indent=2))
-    print("Gate 01 native pairs and masks agree. Grid checks passed.")
+    print("Native pairs and masks agree. Grid checks passed.")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Independent Gate 01 checks. Run with python -m oisac.checks."""
+"""Independent native-resolution checks. Run with python -m oisac.checks."""
 
 import csv
 import itertools

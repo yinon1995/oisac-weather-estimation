@@ -13,7 +13,7 @@
 # Local academic materials must stay out of version control.
 /sources/
 
-# Native scientific sources only. Data, weights and outputs stay local.
+# Scientific sources. Measurements and weights stay local.
 !/oisac/
 !/oisac/data.py
 !/oisac/model.py
@@ -28,7 +28,7 @@
 !/docs/results/
 !/docs/results/protocol.md
 
-# Paired experiments and verification. Derived materials stay local.
+# Paired experiments and verification.
 !/oisac/resolution.py
 !/oisac/matched.py
 !/oisac/heldout.py
@@ -68,7 +68,6 @@
 !/research/evidence/c_bands.csv
 !/research/evidence/c_diagnostics.csv
 !/research/evidence/c_strata.csv
-!/research/evidence/c_synthetic.csv
 !/research/evidence/quantization.csv
 !/research/evidence/study.csv
 !/research/evidence/transfer_delete.csv

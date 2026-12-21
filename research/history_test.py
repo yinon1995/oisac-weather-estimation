@@ -25,14 +25,12 @@ contrasts separately. No outcome-based tuning.
 """
 
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import torch
 
-sys.path.insert(0, str(Path.cwd()))
 from oisac.data import digest
 from oisac.model import estimator
 from oisac.train import SEEDS, STATIC, infer

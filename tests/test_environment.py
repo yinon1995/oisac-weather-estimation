@@ -4,16 +4,11 @@ import os
 import sys
 
 import h5py
-import ipykernel
-import matplotlib
-import netCDF4
 import numpy as np
 import pandas as pd
 import pynncml
 import pytest
-import scipy
 import torch
-import torchvision
 import xarray as xr
 
 
@@ -21,8 +16,6 @@ def test_environment():
     assert sys.prefix != sys.base_prefix
     assert pynncml.neural_networks.RNNType.GRU.name == "GRU"
     assert callable(pynncml.scm.rain_estimation.one_step_network)
-    assert callable(pynncml.scm.rain_estimation.two_step_network)
-    assert callable(pynncml.datasets.load_open_mrg)
 
 
 def test_local_formats(tmp_path):

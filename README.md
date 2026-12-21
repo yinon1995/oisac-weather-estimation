@@ -1,84 +1,111 @@
-# Does temporal recurrence justify its complexity?
+# Does Temporal Recurrence Justify Its Complexity?
 
-**[Research paper (PDF)](research/report.pdf)** · [LaTeX](research/report.tex) · [Mathematical model](docs/mathematical-model/mathematical-model.tex) · [Frozen protocol](docs/results/protocol.md)
+**Quantization and Rainfall Estimation Across Microwave Networks**
 
-**Yinon Coscas · Tel Aviv University · Integrated Communication and Sensing**
+Yinon Coscas · Tel Aviv University · [Read the paper (PDF)](research/report.pdf)
 
-Can past microwave signal levels help estimate rainfall when a receiver reports coarser power levels? A two-hour radio cue improved rain-class prediction at an added 1.2 dB step by **0.01067 bits per window** (joint 95% interval 0.00203–0.01931). The recurrent model did not consistently turn that information into more accurate rain rates. Neither primary step established a degradation threshold under the original normalized-error test.
+Rain weakens microwave signals, but a receiver can round different power readings to the same level. Can earlier readings help estimate rainfall, and does a model trained in Sweden still work on unfamiliar links?
 
-## Transfer without local calibration
+- At 1.2 dB, two hours of history improved rain-class prediction by **0.01067 bits per window**. The recurrent model did not reliably reduce rain-rate degradation at 0.6 or 1.2 dB.
+- On familiar links, clearing the neural network’s memory every ten minutes (**Reset**) beat retaining it (**Carry**). Both models had higher error than always predicting zero in every unfamiliar population.
+- **Range regression** used two coefficients fitted in Sweden to predict rain from power fluctuations. Dry windows accounted for 92–98% of its transfer advantage over the networks. It underestimated peaks, and its advantage over zero was uncertain on unseen Swedish links and in Italy.
 
-Carry retains state between ten-minute inputs. Reset was trained to clear state at each input. Range is an intercept and a slope fitted to the sum of the transmit and receive power ranges. All three used Swedish training observations. Lower root mean square error (RMSE, mm/h) is better.
+### Rain-rate RMSE (mm/h) without local calibration
 
-| Population | Paired observations | Always zero | Carry GRU | Reset GRU | Range | Range skill vs zero (95%) |
-|---|---:|---:|---:|---:|---:|---:|
-| Sweden, familiar paths | 10,648 | 0.994 | 0.618 | **0.484** | 0.714 | +0.48 [0.17, 0.59] |
-| Sweden, unseen paths | 288,832 | 0.954 | 2.256 | 2.509 | **0.789** | +0.32 [−0.50, 0.42] |
-| Sweden, disjoint gauges¹ | 57,997 | 1.068 | 1.920 | 2.040 | **0.844** | +0.38 [−0.53, 0.47] |
-| Switzerland | 24,990 | 1.054 | 7.200 | 6.558 | **0.827** | +0.38 [0.21, 0.48] |
-| Italy | 126,377 | 0.839 | 4.694 | 6.394 | **0.798** | +0.10 [−0.71, 0.32] |
+| Population | Pairs | Carry | Reset | Range regression | Always zero |
+|---|---:|---:|---:|---:|---:|
+| Sweden, familiar | 10,648 | 0.618 | **0.484** | 0.714 | 0.994 |
+| Sweden, unseen | 288,832 | 2.256 | 2.509 | **0.789** | 0.954 |
+| Sweden, disjoint gauges | 57,997 | 1.920 | 2.040 | **0.844** | 1.068 |
+| Switzerland | 24,990 | 7.200 | 6.558 | **0.827** | 1.054 |
+| Italy | 126,377 | 4.694 | 6.394 | **0.798** | 0.839 |
 
-¹ A subset of the 109 unseen Swedish paths. Each comparison uses identical targets within a row. Italy uses half-hour rates, other cohorts ten-minute rates. The Swiss channels share one path. Skill is 1 − MSE/MSE of always-zero, with weather-block intervals ([evidence](research/evidence/baselines.csv)).
+Lower is better. Each row compares the same observations. Disjoint gauges form a subset of unseen Sweden. Switzerland covers one path. Rates span 30 minutes in Italy and 10 minutes elsewhere. Transfer comparisons are exploratory. [Scores and uncertainty](research/evidence/baselines.csv) · [Network comparison (Figure 5)](research/plates/networks.pdf)
 
-Both neural models are worse than always predicting zero in every unfamiliar population, Reset as much as Carry, so that failure is not specific to recurrence. Range transfers better, but 92–98% of its advantage over the networks comes from dry windows. As an estimator it is modest: its skill over zero is resolved only on familiar Swedish links and in Switzerland, a quarter-hour gauge shift makes it negative in Italy, and it recovers only 22–31% of the strongest wet rates on unfamiliar links. On familiar links Range minus Carry is unresolved (+0.096 [−0.124, 0.316] mm/h). The evidence therefore challenges the deployment value of the 38,545-parameter Carry model here without establishing Range as an effective rainfall estimator.
+## Reproduce the study
 
-The [primary experiment](docs/results/protocol.md) was frozen at [8319143](https://github.com/yinon1995/oisac-weather-estimation/commit/8319143d17b1aee21e813a938be308ffbacb1e6a). The later history, information, regression and transfer investigations are exploratory. Range was included before external scoring and highlighted after comparing the candidates. See the [paired intervals](research/evidence/transfer_paired.csv) and [all scores](research/evidence/transfer_scores.csv).
+Use Bash on x86-64 Linux with Python 3.12. Run the steps in one shell. The quick checks and paper build require no measurements or trained weights.
 
-## Reproduction
+<details>
+<summary>Prerequisites for Ubuntu 24.04</summary>
 
-Use Linux x86-64, Python 3.12, uv, curl, and TeX Live with latexmk, LuaLaTeX and Latin Modern. Run from the repository root. CPU inference and training are sufficient. The GPU smoke test skips if CUDA is unavailable.
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates git curl pipx latexmk texlive-luatex texlive-latex-extra texlive-fonts-recommended texlive-pictures lmodern
+export PATH="$HOME/.local/bin:$PATH"
+command -v uv >/dev/null || pipx install uv==0.11.2
+```
 
-```sh
+TeX packages are only needed for the paper. The locked environment includes PyTorch with CUDA libraries. CPU training works without a GPU.
+
+</details>
+
+### Quick verification
+
+```bash
+git clone https://github.com/yinon1995/oisac-weather-estimation.git
+cd oisac-weather-estimation
 uv sync --locked --python 3.12
 source .venv/bin/activate
 uv pip check
 export PYTHONPATH=.:research OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python -m pytest -q
+python -m pytest -q -rs
 ```
 
-### Rebuild the paper from aggregate evidence
+The suite has 25 tests. One skips when CUDA is unavailable. To run only CPU tests or explicitly require a working NVIDIA GPU, choose the corresponding line.
 
-No measurements or checkpoints are required. The linked PDF and vector figures are already built. These commands regenerate the numerical inserts, plots and paper. The last command builds the supporting derivations.
+```bash
+CUDA_VISIBLE_DEVICES="" python -m pytest -q -k 'not test_cuda'
+REQUIRE_CUDA=1 python -m pytest -q -s tests/test_environment.py::test_cuda
+```
 
-```sh
+<details>
+<summary>Rebuild the paper from the published tables</summary>
+
+```bash
 python research/tables.py
 python research/figures.py
-(cd research && latexmk -norc -lualatex -halt-on-error -interaction=nonstopmode report.tex)
-latexmk -norc -lualatex -halt-on-error -interaction=nonstopmode -outdir=build docs/mathematical-model/mathematical-model.tex
+git diff --exit-code -- research/values.tex research/plates
+(cd research && latexmk -norc -lualatex -halt-on-error -interaction=nonstopmode -outdir=../build report.tex)
 ```
 
-### Reproduce the original experiment from measurements
+Expect five vector figures, `research/values.tex` and `build/report.pdf`. The published PDF stays untouched. PDF timestamps can vary.
 
-Use a fresh checkout with several GiB free for measurements in addition to the Python environment. Existing training directories are protected against replacement. The following steps include training and can take substantial CPU time. Keep the original splits, seeds and validation selection fixed.
+</details>
 
-```sh
-set -eu
-mkdir -p data/raw/dubendorf
-curl -fLsS --retry 3 'https://zenodo.org/records/7107689/files/OpenMRG.zip?download=1' -o data/raw/OpenMRG.zip
+<details>
+<summary>Full scientific reproduction from public measurements</summary>
+
+Start in the newly configured clone. Allow at least 15 GiB free including the environment. Existing run directories are protected. Reduce `-P 8` and `--workers 10` if memory is limited. If a transfer stops, rerun the interrupted download before continuing.
+
+**1. Prepare Swedish data and fit both memory policies.** The eight native runs include two repeatability checks. Matched training adds 20 runs. Model selection uses validation data.
+
+```bash
+set -euo pipefail
+mkdir -p data/raw
+curl -fLsS --retry 5 --retry-all-errors --speed-limit 10240 --speed-time 60 -C - 'https://zenodo.org/records/7107689/files/OpenMRG.zip?download=1' -o data/raw/OpenMRG.zip
 echo '4e074968619f633b3fc5e5206c929e1ea38fbe02300765d781b1441ff961497a  data/raw/OpenMRG.zip' | sha256sum -c -
 python -m oisac.data
-for mode in carry reset; do
-  for seed in 11 29 47; do
-    python -m oisac.train "$mode" "$seed"
-  done
-  python -m oisac.train "$mode" 11 --repeat
-done
+printf '%s\n' 'carry 11' 'carry 29' 'carry 47' 'carry 11 --repeat' \
+             'reset 11' 'reset 29' 'reset 47' 'reset 11 --repeat' |
+  xargs -P 8 -L 1 python -m oisac.train
 python -m oisac.checks
 python -m oisac.resolution
-python -m oisac.matched --workers 2
+python -m oisac.matched --workers 10
 python -m oisac.heldout
 python -m oisac.contrasts
 python -m oisac.physical
 python -m oisac.verify
 ```
 
-### Reproduce the exploratory analyses and verify the paper
+Expect `results/gate02/verification.json` with 60 prediction streams and 10,648 paired observations.
 
-With the original processed inputs, fitted checkpoints and verified results available, run the following without retraining. Transfer checks the Swiss archive digest and fetches the required OpenRainER files from Zenodo, checking the published file digests. September gauge files close the last August interval.
+**2. Reproduce history, information, transfer and baseline comparisons.** The transfer script retrieves and checks the Italian radio and gauge files. The Swiss archive and Swedish measurements are checked before use.
 
-```sh
+```bash
 mkdir -p data/raw/dubendorf
-curl -fLsS --retry 3 'https://zenodo.org/records/4923125/files/Common_dataset.zip?download=1' -o data/raw/dubendorf/Common_dataset.zip
+curl -fLsS --retry 5 --retry-all-errors --speed-limit 10240 --speed-time 60 -C - 'https://zenodo.org/records/4923125/files/Common_dataset.zip?download=1' -o data/raw/dubendorf/Common_dataset.zip
+echo '6c67546ab687519197577f6c8275445966ae45cce2f73812db1ddd888e279581  data/raw/dubendorf/Common_dataset.zip' | sha256sum -c -
 python research/history_test.py
 python research/information.py
 python research/transfer.py
@@ -86,26 +113,25 @@ python research/compare.py
 python research/baselines.py
 python research/check.py
 python research/summarize.py
-python research/tables.py
-git diff --exit-code -- research/evidence research/values.tex
+git diff --exit-code -- research/evidence
 ```
 
-Repeat the paper build above. The last check detects changes from the recorded numerical evidence. Review any differences before interpreting a new run. Numerical libraries and CPU builds can affect fitting. PDF creation metadata can change on rebuild.
+**3. Run the paper build above.** The two Git checks should show no differences. Investigate any discrepancy before comparing scores. CPU and numerical library differences can affect training.
 
-## Repository map
+In the [evidence tables](research/evidence/), widths are hundredths of a dB. `C` and `R` identify Carry and Reset. `F` keeps native weights, `M` retrains at the measurement resolution, and `spread` denotes Range regression. Blank intervals indicate insufficient support or undefined quantities.
 
-- [oisac/](oisac/) contains the measurement preparation, estimation, state controls, paired comparisons and independent checks. The implementation adapts [Habi and Messer (2021)](https://doi.org/10.1109/TGRS.2020.3010305) using the locked [PyNNcml 0.3.7](https://pypi.org/project/pynncml/0.3.7/) wheel.
-- [research/](research/) contains the extension, the paper, [five vector figures](research/plates/) and [aggregate evidence](research/evidence/). CSV widths are hundredths of a dB. C/R denote Carry/Reset, F/M fixed/matched weights. Blank intervals indicate insufficient support or undefined quantities. The CSV label `spread` denotes Range. The `_local` cohorts use prior calibration periods.
-- [docs/](docs/) contains the original comparison protocol and mathematical derivations. [tests/](tests/) covers input integrity, recurrent state, metrics and replay. Measurements and trained weights stay outside version control.
+</details>
 
-## Data, software and attribution
+[oisac/](oisac/) contains data preparation, training and evaluation. [tests/](tests/) checks the implementation. [research/](research/) contains the analyses, evidence and [manuscript source](research/report.tex). [docs/](docs/) holds the [protocol](docs/results/protocol.md) and [mathematical model](docs/mathematical-model/mathematical-model.tex).
 
-- [OpenMRG v1.1](https://doi.org/10.5281/zenodo.7107689), J. C. M. Andersson, J. Olsson, C. Z. van de Beek, J. Hansryd, H. Andersson and J. Persson, 2022. [Data paper](https://doi.org/10.5194/essd-14-5411-2022). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- [CoMMon](https://doi.org/10.5281/zenodo.4923125), A. Špačková, J. Jaffrain, Z. Wang, M. Schleiss, M. Fencl, V. Bareš, A. Berne and J. Rieckermann, 2021. [Data paper](https://doi.org/10.5194/essd-13-4219-2021). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- [OpenRainER v1.0.0](https://doi.org/10.5281/zenodo.10610886), E. Covi and G. Roversi, 2024. [Data paper](https://doi.org/10.5194/essd-18-9647-2026). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+## Sources and attribution
 
-The analyses select, align, aggregate and compare these measurements. Derived tables and original figures are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The project imports [PyNNcml](https://github.com/haihabi/PyNNcml) by H. V. Habi and contributors (MIT). Dependencies retain their respective licenses. No additional software license is granted here.
+- [OpenMRG 1.1](https://doi.org/10.5281/zenodo.7107689) · Andersson et al. (2022) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [CoMMon](https://doi.org/10.5281/zenodo.4923125) · Špačková et al. (2021) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [OpenRainER 1.0.0](https://doi.org/10.5281/zenodo.10610886) · Covi and Roversi (2024) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-## AI assistance and verification
+The study aligns and aggregates these measurements. Derived tables and figures use CC BY-SA 4.0. The estimator adapts [Habi and Messer (2021)](https://doi.org/10.1109/TGRS.2020.3010305) using [PyNNcml 0.3.7](https://github.com/haihabi/PyNNcml) (MIT). Dependencies retain their licenses. No additional software license is granted.
 
-OpenAI ChatGPT/Codex assisted with literature review, implementation, data preparation, verification, statistical analysis, figures and writing. Anthropic Claude assisted with exploratory diagnostics, the earlier analysis of temporal memory and the final review against trivial baselines. Automated checks include independent power and gauge alignment, GRU equations, matched windows, score recomputation and block resampling. The author's personal verification and academic sign-off remain pending.
+## AI assistance
+
+ChatGPT and Codex assisted with literature review, implementation, data preparation, analysis, testing, figures and writing. Claude assisted with memory diagnostics and baseline comparisons. Automated checks cover alignment, recurrent states, scores and resampling. The author's personal verification and academic sign-off are pending.

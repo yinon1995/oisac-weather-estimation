@@ -1,4 +1,4 @@
-"""Train matched-resolution controls with the Gate 01 optimizer and native scales."""
+"""Train matched-resolution controls with the native optimizer and native scales."""
 
 import argparse
 import json

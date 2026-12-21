@@ -6,13 +6,12 @@ dependencies = [
     "setuptools<82",  # PyNNcml uses pkg_resources for bundled resources.
     "pynncml==0.3.7",
     "torch>=2.8,<3",
-    "torchvision",
     "numpy", "scipy", "pandas", "matplotlib",
     "xarray", "netcdf4", "h5py", "utm",
 ]
 
 [dependency-groups]
-dev = ["pytest", "ipykernel"]
+dev = ["pytest"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]

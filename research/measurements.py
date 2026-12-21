@@ -12,7 +12,6 @@ from oisac import data
 from oisac.resolution import quantize
 
 RAW = Path("data/raw")
-OUT = Path(__file__).parent / "evidence"
 SEEN = (527, 529, 569, 651)
 X = ["pmin", "pmax", "tmin", "tmax"]
 META = ["f", "length", "vertical"]
@@ -31,7 +30,12 @@ def acquire():
     def fetch(url, p):
         if not p.exists():
             subprocess.run(
-                ["curl", "--retry", "3", "-fsSL", url, "-o", str(p) + ".part"], check=True
+                [
+                    "curl", "-fsSL", "--retry", "5", "--retry-all-errors",
+                    "--speed-limit", "10240", "--speed-time", "60",
+                    url, "-o", str(p) + ".part",
+                ],
+                check=True,
             )
             Path(str(p) + ".part").rename(p)
 

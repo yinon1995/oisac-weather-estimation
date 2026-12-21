@@ -1,4 +1,4 @@
-"""Frozen transfer design B and D, exploratory.
+"""Exploratory transfer to unseen links and external networks.
 
 OpenMRG test dates. One direction per path by frozen training coverage rank.
 Use at least two stations within 3 km, >=90% complete paired windows separately

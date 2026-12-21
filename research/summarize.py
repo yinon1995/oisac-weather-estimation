@@ -9,6 +9,7 @@ import torch
 
 from oisac import model
 from oisac.data import digest
+from oisac.heldout import predictions
 from oisac.train import infer, split_data, SEEDS
 
 G = Path("results/gate02")
@@ -28,16 +29,25 @@ def summarize():
     ]
     q.to_csv(OUT / "quantization.csv", index=False, float_format="%.10g")
     counts = pd.read_csv(G / "counts.csv").set_index("group")
-    pairs = pd.read_csv(G / "paired.csv").query("width==120")
-    w, d = [pairs[pairs.kind == k].set_index(["link", "pair"]).sort_index() for k in ("wet", "dry")]
-    assert w.index.equals(d.index) and len(w) == counts.at["control120", "pairs"]
-    np.testing.assert_array_equal(w[["TSL", "code"]], d[["TSL", "code"]])
+    p = pd.read_csv(G / "predictions.csv")
+    pairs = pd.read_csv(G / "matches.csv").query("width == 120")
+    assert len(pairs) == counts.at["control120", "pairs"]
+    # The wet and dry times belong to the same row of the match table.
+    lookup = p.set_index(["sublink", "time"])
+    assert lookup.index.is_unique
+    w, d = [
+        lookup.loc[pd.MultiIndex.from_arrays([pairs.sublink, pairs[k]])].reset_index(drop=True)
+        for k in ("wet", "dry")
+    ]
+    np.testing.assert_array_equal(w[["tmin", "q120min"]], d[["tmin", "q120min"]])
     assert (w.y > 0).all() and (d.y == 0).all()
-    np.testing.assert_allclose(w.RM120, d.RM120, atol=1e-5)
+    reset = predictions("R", "M120")
+    carry = predictions("C", "M120")
+    np.testing.assert_allclose(w[reset].mean(axis=1), d[reset].mean(axis=1), atol=1e-5)
     a = dict(
         matches=len(w),
         rainGap=(w.y - d.y).mean(),
-        carryGap=(w.CM120 - d.CM120).mean(),
+        carryGap=(w[carry].mean(axis=1) - d[carry].mean(axis=1)).mean(),
         within=counts.at["within120", "pairs"],
         withinBlocks=counts.at["within120", "support"],
     )
@@ -50,7 +60,6 @@ def summarize():
         a[col + "Min"] = physical[col].min()
         a[col + "Max"] = physical[col].max()
     train, _, scales = split_data(pd.read_csv(D / "pairs.csv"))
-    p = pd.read_csv(G / "predictions.csv")
     h = train.pmax - train.pmin + train.tmax - train.tmin
     slope = h.cov(train.y) / h.var()
     intercept = train.y.mean() - slope * h.mean()
