@@ -14,6 +14,12 @@
 {\large\itshape Quantization and Rainfall Estimation Across Microwave Networks\par}
 {\sffamily\small Yinon Coscas \quad Faculty of Engineering, Tel Aviv University\par}
 
+\begingroup
+\setlength{\parskip}{5pt}
+\linespread{1.04}\small
+\textbf{Use of AI tools}\par
+I used GPT and Claude within a structured research workflow I developed for my R\&D work. I defined the research objectives, experimental architecture and performance criteria, and personally verified the mathematical formulation. The tools generated, refined, executed and tested code, ran simulations, and assisted with data analysis, visualization and documentation. Their ability to implement experiments rapidly allowed me to investigate substantially more hypotheses than I could have explored manually. The resulting observations raised further engineering questions, which guided subsequent experiments and my assessment of whether the methods achieved their intended objectives.\par
+
 Rain weakens a microwave signal. Quantization rounds signal power to discrete levels. A small change in rain can then leave the reported power unchanged. We tested whether retaining earlier measurements helps estimate the current rain rate when the receiver reports coarser levels.
 
 \topic{Useful history, limited evidence for recurrence}
@@ -34,6 +40,7 @@ Population & Pairs & Zero & Carry & Reset & Range & Range skill, 95\%\\\midrule
 \textbf{C. Range is an effective estimator.} Weakly supported: modest skill and severe peak underestimation.\par
 \textbf{D. Recurrence justifies \vnum{CEntries} parameters.} Not supported. On familiar links Reset beat Carry, and Range minus Carry was unresolved ($\vnum{seenRangeMinusC}$ \rate{}).
 
+\par\endgroup
 \start{02 \quad EXPERIMENTAL DESIGN}{From power readings to paired rain estimates}
 A path through rain accumulates attenuation. If rain were uniform at rate $Y$, the additional loss would be approximately $k\ell Y^\alpha$ dB, with length $\ell$ in km and coefficients depending on frequency and polarization [8]. At light rates, a change in loss may stay inside one power bin. A preceding fade may help distinguish rain onset from drying. Antenna wetting, transmitter changes and baseline drift complicate that interpretation.
 

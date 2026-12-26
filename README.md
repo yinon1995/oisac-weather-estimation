@@ -4,6 +4,10 @@
 
 Yinon Coscas · Tel Aviv University · [Read the paper (PDF)](research/report.pdf)
 
+**Use of AI tools**
+
+I used GPT and Claude within a structured research workflow I developed for my R&D work. I defined the research objectives, experimental architecture and performance criteria, and personally verified the mathematical formulation. The tools generated, refined, executed and tested code, ran simulations, and assisted with data analysis, visualization and documentation. Their ability to implement experiments rapidly allowed me to investigate substantially more hypotheses than I could have explored manually. The resulting observations raised further engineering questions, which guided subsequent experiments and my assessment of whether the methods achieved their intended objectives.
+
 Rain weakens microwave signals, but a receiver can round different power readings to the same level. Can earlier readings help estimate rainfall, and does a model trained in Sweden still work on unfamiliar links?
 
 - At 1.2 dB, two hours of history improved rain-class prediction by **0.01067 bits per window**. The recurrent model did not reliably reduce rain-rate degradation at 0.6 or 1.2 dB.
@@ -132,8 +136,6 @@ In the [evidence tables](research/evidence/), widths are hundredths of a dB. `C`
 
 The study aligns and aggregates these measurements. Derived tables and figures use CC BY-SA 4.0. The estimator adapts [Habi and Messer (2021)](https://doi.org/10.1109/TGRS.2020.3010305) using [PyNNcml 0.3.7](https://github.com/haihabi/PyNNcml) (MIT). Dependencies retain their licenses. No additional software license is granted.
 
-## AI assistance
+## Verification status
 
-Multiple OpenAI GPT models, accessed through ChatGPT and Codex, assisted with this task
-
-Automated checks cover alignment, recurrent states, scores and resampling. The author's personal verification and academic sign-off are pending.
+Automated checks cover alignment, recurrent states, scores and resampling. The author has yet to verify the implementation and results personally. Final academic sign-off is pending.
